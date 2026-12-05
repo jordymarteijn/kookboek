@@ -666,7 +666,7 @@ function parseRecipeText(raw){
  if(m=all.match(/(bereidingstijd|kooktijd|oventijd|totale tijd|cook(ing)? time|total time)\D{0,15}(\d+)\s*(minuten|min|uur|uren|u\b|h\b)/i))r.cookMin=mins(m[3],m[4]);
  const isMeta=l=>/^((voor|serves)\s+)?\d+\s*(personen|persoon|porties|portie|pers)\b|^(voorbereiding|bereidingstijd|kooktijd|oventijd|totale tijd|prep time|cook time)/i.test(l);
  const looksIng=l=>l.length<75&&(QRE.test(l)||/^(snufje|scheutje|beetje|wat|zout|peper|olie|boter|handje)\b/i.test(l)||/:\s*$/.test(l)&&l.length<40);
- const looksStep=l=>/^(stap\s*)?\d+[.)]\s/i.test(l)||l.length>75||/[.!]$/.test(l)&&l.split(' ').length>6;
+ const looksStep=l=>/^(stap\s*)?\d+[.)]\s/i.test(l)||l.length>75||/[.!]$/.test(l)&&(!QRE.test(l)||l.split(' ').length>6);
  const hasHead=L.some(l=>H_ING.test(l)||H_DIR.test(l));let sec=null;
  for(const l of L){
   if(H_ING.test(l)&&l.length<50){sec='ing';const rest=l.replace(H_ING,'');if(rest&&rest.length>2)r.ingredients.push(rest);continue}
@@ -733,14 +733,17 @@ function editor(r,{auto=false}={}){if(!S.canWrite)return;const isNew=!r;r=r?plai
     btn.disabled=true;st.textContent=src==='url'?'Pagina ophalen…':'Recept lezen… dit duurt meestal 10 tot 40 seconden.';
     const{data,error}=await SB.functions.invoke('recipe-import',{body});
     if(error){let info={};try{info=await error.context.json()}catch{}
-     const unreachable=!info.error&&/Failed to send|fetch|network/i.test(error.message||'');
+     const unreachable=!info.error&&(error.name==='FunctionsFetchError'||/Failed to send/i.test(error.message||''));
      if(src!=='url'&&(unreachable||['no_ai','ai_limit','ai_error'].includes(info.code))){
       const why=info.code==='ai_limit'?'De gratis AI-limiet is even bereikt; ik lees het nu op je toestel. ':info.code==='ai_error'?'De AI gaf een fout; ik lees het nu op je toestel. ':'';
       const text=src==='text'?$('#aitext',m).value:await readLocal(files,t=>st.textContent=why+t);
       const j=parseRecipeText(text);if(!j.ingredients.length&&!j.directions.length)throw new Error('Er is geen recept herkend. Probeer een scherpe foto, recht van boven en goed belicht.');
       fillForm(j);if(src==='file'&&$('#aiusephoto',m).checked&&files[0].type!=='application/pdf')await addPhoto(files[0]);
       st.textContent=why+'Gelezen op je toestel, zonder AI. Controleer vooral de naam, ingrediënten en stappen, en klik dan op Opslaan.';$('details.auto',m).open=false;return}
-     throw new Error(info.error||(unreachable?'De importfunctie is (nog) niet bereikbaar. Is de Edge Function recipe-import gedeployed?':error.message))}
+     throw new Error(info.error||(unreachable?'De importfunctie gaf geen antwoord. Controleer je verbinding, of kijk in Supabase bij Edge Functions → recipe-import → Logs.':'De importfunctie gaf een fout ('+(error.context?.status||error.message)+').'))}
+    if(data?.text&&!data.recipe){const j=parseRecipeText(data.text);j.source=data.source||'';fillForm(j);
+     if(data.image&&!photos.length){const bin=Uint8Array.from(atob(data.image),c=>c.charCodeAt(0));await addPhoto(new Blob([bin],{type:data.imageType||'image/jpeg'}))}
+     st.textContent='Ingevuld vanuit de beschrijving, zonder AI. Controleer vooral ingrediënten en stappen, en klik dan op Opslaan.';$('details.auto',m).open=false;return}
     if(!data?.recipe?.name&&!data?.recipe?.ingredients?.length)throw new Error('Er is geen recept gevonden.');
     fillForm(data.recipe);
     if(data.image&&!photos.length){const bin=Uint8Array.from(atob(data.image),c=>c.charCodeAt(0));await addPhoto(new Blob([bin],{type:data.imageType||'image/jpeg'}))}
