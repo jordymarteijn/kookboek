@@ -227,7 +227,7 @@ details summary{cursor:pointer;font-weight:700}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;display:flex;gap:14px;align-items:center;z-index:70;box-shadow:var(--sh);max-width:92vw}
 .toast button{background:none;border:0;color:var(--sun);font-weight:700;cursor:pointer}
 @media(max-width:700px){.toast{bottom:92px}}
-.login{position:fixed;inset:0;z-index:80;background:var(--sun);color:var(--sunink);display:grid;place-items:center;padding:20px}
+.login{position:fixed;inset:0;z-index:80;background:var(--sun);color:var(--sunink);display:grid;place-items:center;padding:20px;overflow-y:auto}.login form{margin:auto}
 .login form{background:#fff;color:#1d1914;border-radius:22px;padding:clamp(22px,4vw,40px);width:min(440px,100%);display:grid;gap:14px;box-shadow:0 20px 60px rgb(0 0 0/.18)}
 .login h1{font-size:clamp(30px,5vw,42px)}.login p{margin:0}.login input{background:#fff;color:#1d1914;border-color:#e5dfd4}
 .login .btn.primary{background:#1d1914;color:#fff;border-color:#1d1914}
@@ -257,13 +257,9 @@ details summary{cursor:pointer;font-weight:700}
 
 <div class="timers" id="timers" aria-live="polite"></div>
 
-<script>
-/* ===== Instellingen: vul hier je eigen Supabase-gegevens in ===== */
-window.KOOKBOEK={
-  url:'https://unurloathxgbrussbdki.supabase.co',
-  key:'sb_publishable_XJAXR4rSGNS3uWy72PgezQ_11YVv0vu'   // begint met sb_publishable_
-};
-</script>
+<script>window.KOOKBOEK={url:'https://unurloathxgbrussbdki.supabase.co',key:''};</script>
+<!-- Je publishable key staat in config.js, zodat je index.html bij updates gewoon kunt vervangen -->
+<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
@@ -573,7 +569,7 @@ const MoreView={mount(){main.innerHTML=`<section class="band"><div class="meer">
   <ol class="how"><li>Open Recipe Keeper op je telefoon, tablet of pc.</li><li>Ga naar <b>Instellingen → Importeren/Exporteren</b>.</li><li>Kies <b>Recepten exporteren naar</b> en dan <b>Recipe Keeper .zip-bestand</b>.</li><li>Kies dat .zip-bestand hieronder. Foto's, gangen, categorieën, collecties, favorieten, beoordelingen en voedingswaarden gaan mee.</li></ol>
   <label class="drop" id="rkdrop"><input type="file" id="rkfile" accept=".zip,.html,.htm,application/zip">Kies het .zip-bestand of sleep het hierheen</label>
   <div id="rkout"></div></div>
- <div class="box" id="aibox"><h2>Recept van een foto of website</h2><p>Maak een foto van een kookboekpagina of handgeschreven briefje, of plak de tekst van een receptenwebsite. Claude zet het om in een recept dat je nog kunt nalopen.</p><div><button class="btn primary w" data-act="newauto">Recept laten invullen</button></div><p class="mute" style="font-size:14px" id="noai" hidden>Deze functie werkt alleen als Claude beschikbaar is in deze weergave.</p></div>
+ <div class="box" id="aibox"><h2>Recept van website, foto of PDF</h2><p>Plak het webadres van een recept, of kies een foto van een kookboekpagina, een handgeschreven briefje of een PDF. Het recept wordt ingevuld en jij loopt het na voordat je opslaat.</p><div><button class="btn primary w" data-act="newauto">Recept importeren</button></div></div>
  <div class="box"><h2>Kookboek maken</h2><p>Maak een opgemaakt kookboek met omslag, inhoudsopgave en hoofdstukken. Open het gedownloade bestand in je browser en kies Afdrukken → Opslaan als PDF.</p>
   <div class="row2"><label class="f">Titel<input type="text" id="cbt" value="Ons Kookboek"></label><label class="f">Ondertitel<input type="text" id="cbs" placeholder="bv. Familierecepten 2026"></label></div>
   <div class="row2"><label class="f">Welke recepten<select id="cbsel"><option value="all">Alle recepten</option><option value="fav">Alleen favorieten</option></select></label><label class="f">Hoofdstukken per<select id="cbby"><option value="course">Gang</option><option value="cat">Categorie</option><option value="none">Geen hoofdstukken</option></select></label></div>
@@ -591,7 +587,7 @@ const MoreView={mount(){main.innerHTML=`<section class="band"><div class="meer">
  const fi=$('#rkfile'),dz=$('#rkdrop');fi.onchange=()=>fi.files[0]&&rkLoad(fi.files[0]);
  dz.ondragover=e=>{e.preventDefault()};dz.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)rkLoad(f)};
  $('#bkfile').onchange=e=>e.target.files[0]&&restoreBackup(e.target.files[0]);
- $('#aibox').hidden=!sample;loadMembers();this.update();},
+ loadMembers();this.update();},
  update(){const el=$('#mgmt');if(!el)return;const cnt=(k,v)=>[...S.recipes.values()].filter(r=>k==='course'?r.course===v:(r[k]||[]).includes(v)).length;
   const sec=(k,title)=>{const vals=allOf(k);return `<b>${title}</b>${vals.length?vals.map(v=>`<div class="mrow"><span>${esc(v)} <span class="mute">(${cnt(k,v)})</span></span><button class="btn sm w" data-act="mren" data-k="${k}" data-v="${esc(v)}">Hernoem</button><button class="btn sm danger w" data-act="mdel" data-k="${k}" data-v="${esc(v)}" aria-label="Verwijder ${esc(v)}">×</button></div>`).join(''):'<span class="mute" style="font-size:14px">Nog niets.</span>'}`};
   el.innerHTML=sec('course','Gangen')+sec('categories','Categorieën')+sec('collections','Collecties');}};
@@ -643,14 +639,60 @@ async function rkImport(){const{list,zip,base}=RK,skip=$('#rkskip')?.checked;con
 async function shrink(blob,max=1400,q=.85){try{const bmp=await createImageBitmap(blob);const s=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const out=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return out||blob}catch{return blob}}
 
+/* ---------- lezen op het toestel (zonder AI) ---------- */
+const TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',PDFW='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+function loadScript(src){return new Promise((res,rej)=>{if([...document.scripts].some(x=>x.src===src&&x.dataset.ok))return res();const x=document.createElement('script');x.src=src;x.onload=()=>{x.dataset.ok=1;res()};x.onerror=()=>rej(new Error('De tekstherkenning kon niet laden. Controleer je internetverbinding.'));document.head.append(x)})}
+async function ocrImages(blobs,progress){await loadScript(TESS);let idx=0;
+ const w=await Tesseract.createWorker(['nld','eng'],1,{logger:m=>{if(m.status==='recognizing text')progress(`Tekst herkennen op je toestel… ${Math.round((idx+m.progress)/blobs.length*100)}%`);else if(/load|initial/i.test(m.status))progress('Tekstherkenning voorbereiden… (eerste keer duurt dit wat langer)')}});
+ const out=[];try{for(idx=0;idx<blobs.length;idx++){const{data}=await w.recognize(await shrink(blobs[idx],2200,.92));out.push(data.text)}}finally{await w.terminate()}return out.join('\n');}
+async function readLocal(files,progress){const f=files[0];
+ if(f.type!=='application/pdf')return ocrImages(files,progress);
+ progress('PDF lezen…');await loadScript(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;
+ const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let text='';const scans=[];
+ for(let n=1;n<=Math.min(pdf.numPages,10);n++){const pg=await pdf.getPage(n);const tc=await pg.getTextContent();const t=tc.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('');
+  if(t.replace(/\s/g,'').length>40)text+=t+'\n';else{const vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;scans.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.92)))}}
+ if(scans.length)text+='\n'+await ocrImages(scans,progress);return text;}
+function parseRecipeText(raw){
+ const L=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.replace(/^[\s•·▪◦●*–+°~>»-]+(?=\S)/,'').replace(/\s+/g,' ').trim()).filter(x=>x&&!/^[\W_]{1,3}$/.test(x));
+ const H_ING=/^(ingredi[eë]nten|benodigdheden|wat heb je nodig|je hebt nodig|nodig|boodschappen(lijst)?|ingredients)\b\s*(voor[^:]*)?:?\s*/i;
+ const H_DIR=/^(bereiding(swijze)?|werkwijze|instructies|aan de slag|zo maak je het|methode|directions|instructions|method|preparation)\b:?\s*/i;
+ const H_NOTE=/^(tips?|notities|opmerkingen?|variatie|notes?)\b:?\s*/i;
+ const r={name:'',course:'',categories:[],servings:0,yieldText:'',prepMin:0,cookMin:0,ingredients:[],directions:[],notes:'',source:''};
+ const all=L.join('\n');let m;
+ if(m=all.match(/(\d+)\s*(personen|persoon|porties|portie|pers\.?|servings|people)\b/i))r.servings=+m[1];
+ const mins=(n,u)=>/^(u|uur|uren|h)/i.test(u)?n*60:+n;
+ if(m=all.match(/(voorbereiding(stijd)?|prep(aration)? time)\D{0,15}(\d+)\s*(minuten|min|uur|uren|u\b|h\b)/i))r.prepMin=mins(m[4],m[5]);
+ if(m=all.match(/(bereidingstijd|kooktijd|oventijd|totale tijd|cook(ing)? time|total time)\D{0,15}(\d+)\s*(minuten|min|uur|uren|u\b|h\b)/i))r.cookMin=mins(m[3],m[4]);
+ const isMeta=l=>/^((voor|serves)\s+)?\d+\s*(personen|persoon|porties|portie|pers)\b|^(voorbereiding|bereidingstijd|kooktijd|oventijd|totale tijd|prep time|cook time)/i.test(l);
+ const looksIng=l=>l.length<75&&(QRE.test(l)||/^(snufje|scheutje|beetje|wat|zout|peper|olie|boter|handje)\b/i.test(l)||/:\s*$/.test(l)&&l.length<40);
+ const looksStep=l=>/^(stap\s*)?\d+[.)]\s/i.test(l)||l.length>75||/[.!]$/.test(l)&&l.split(' ').length>6;
+ const hasHead=L.some(l=>H_ING.test(l)||H_DIR.test(l));let sec=null;
+ for(const l of L){
+  if(H_ING.test(l)&&l.length<50){sec='ing';const rest=l.replace(H_ING,'');if(rest&&rest.length>2)r.ingredients.push(rest);continue}
+  if(H_DIR.test(l)&&l.length<50){sec='dir';continue}
+  if(H_NOTE.test(l)&&l.length<30){sec='note';continue}
+  if(isMeta(l))continue;
+  if(!r.name&&l.length<80&&!QRE.test(l)&&!looksStep(l)){r.name=l.replace(/[.:]$/,'');continue}
+  let t=sec;if(!hasHead)t=looksStep(l)?'dir':looksIng(l)?'ing':(sec==='ing'&&l.length<45?'ing':'dir');else if(!sec)t=looksIng(l)?'ing':null;
+  if(t==='ing')r.ingredients.push(l);else if(t==='dir')r.directions.push(l);else if(t==='note')r.notes+=(r.notes?'\n':'')+l;sec=hasHead?sec:t;}
+ const steps=[];for(let d of r.directions){const numbered=/^(stap\s*)?\d+[.):]\s+/i.test(d);d=d.replace(/^(stap\s*)?\d+[.):]\s+/i,'');const last=steps[steps.length-1];
+  if(last&&!numbered&&!/[.!?:]$/.test(last)&&(/^[a-zà-ÿ(]/.test(d)||last.length>45))steps[steps.length-1]=last+' '+d;else steps.push(d)}
+ r.directions=steps;return r;}
+
 /* ---------- editor ---------- */
 function editor(r,{auto=false}={}){if(!S.canWrite)return;const isNew=!r;r=r?plain(r):{id:uid(),name:'',course:'',categories:[],collections:[],servings:4,photos:[],ingredients:'',directions:'',notes:'',nutrition:{}};
  let photos=(r.photos||[]).slice();const nut=r.nutrition||{};
  const sugg=(k,id)=>{const v=allOf(k).slice(0,24);return v.length?`<div class="chips" data-for="${id}">${v.map(x=>`<button type="button" class="chip" style="min-height:30px;padding:3px 10px;font-size:13px" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''};
  const m=modal(`<h2>${isNew?'Nieuw recept':'Recept bewerken'}</h2>
-  ${sample?`<details class="auto" ${auto?'open':''}><summary>Laat Claude het invullen vanaf een foto of tekst</summary><p class="mute" style="margin:0;font-size:14px">Plak de tekst van een website of e-mail, of kies een foto van een kookboekpagina. Controleer het resultaat daarna even.</p>
-   <textarea id="aitext" placeholder="Plak hier de tekst van het recept" style="min-height:90px"></textarea><div class="acts"><label class="btn sm">Foto kiezen<input type="file" id="aiimg" accept="image/*" hidden></label><span id="aiimgn" class="mute" style="font-size:14px;align-self:center"></span></div>
-   <div class="acts"><button type="button" class="btn sm primary" id="aigo">Invullen</button><span id="aist" class="mute" style="font-size:14px;align-self:center"></span></div></details>`:''}
+  <details class="auto" ${auto?'open':''}><summary>Automatisch invullen vanaf website, foto of PDF</summary>
+   <div class="chips" role="group" aria-label="Bron"><button type="button" class="chip" data-src="url" aria-pressed="true">Website</button><button type="button" class="chip" data-src="file" aria-pressed="false">Foto of PDF</button><button type="button" class="chip" data-src="text" aria-pressed="false">Tekst plakken</button></div>
+   <div data-pane="url"><input type="url" id="aiurl" placeholder="https://www.ah.nl/allerhande/recept/…" aria-label="Webadres van het recept"></div>
+   <div data-pane="file" hidden><label class="btn sm">Foto's of PDF kiezen<input type="file" id="aifile" accept="image/*,application/pdf" multiple hidden></label> <span id="aifn" class="mute" style="font-size:14px"></span>
+    <p class="mute" style="font-size:13px;margin:6px 0 0">Tot 4 foto's (bijv. twee kookboekpagina's) of één PDF. Op je telefoon kun je direct een foto maken.</p>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="aiusephoto" style="width:20px;height:20px"> Eerste foto ook als receptfoto gebruiken</label></div>
+   <div data-pane="text" hidden><textarea id="aitext" placeholder="Plak hier de tekst van het recept" style="min-height:90px"></textarea></div>
+   <div class="acts"><button type="button" class="btn sm primary" id="aigo">Invullen</button><span id="aist" class="mute" style="font-size:14px;align-self:center"></span></div></details>
   <form id="ef" style="display:grid;gap:14px">
   <label class="f">Naam<input type="text" name="name" required value="${esc(r.name)}" autofocus></label>
   <div class="f" style="font-weight:600;font-size:14px">Foto's${assets?'':' <small>(alleen de eigenaar en bewerkers kunnen foto\'s uploaden)</small>'}<div class="edphotos" id="eph"></div>${assets?`<label class="btn sm" style="justify-self:start">Foto's toevoegen<input type="file" id="ephin" accept="image/*" multiple hidden></label>`:''}</div>
@@ -672,22 +714,39 @@ function editor(r,{auto=false}={}){if(!S.canWrite)return;const isNew=!r;r=r?plai
  const pin=$('#ephin',m);if(pin)pin.onchange=async()=>{for(const f of pin.files){try{toast('Foto uploaden…');const up=await assets.upload(await shrink(f),{type:'image/jpeg'});photos.push(up.id);drawPh()}catch(e){toast('Uploaden lukte niet'+(e?.code==='too_large'?': foto te groot':''))}}pin.value='';toast('Foto toegevoegd')};
  m.addEventListener('click',e=>{const b=e.target.closest('[data-for] button');if(!b)return;const inp=$('#'+b.parentElement.dataset.for,m);const cur=inp.value.split(',').map(s=>s.trim()).filter(Boolean);if(!cur.includes(b.dataset.v))cur.push(b.dataset.v);inp.value=cur.join(', ')});
  const F=$('#ef',m);
- if(sample){let img=null;const ii=$('#aiimg',m);ii.onchange=()=>{img=ii.files[0]||null;$('#aiimgn',m).textContent=img?img.name:''};
-  $('#aigo',m).onclick=async()=>{const txt=$('#aitext',m).value.trim();if(!txt&&!img){$('#aist',m).textContent='Plak tekst of kies een foto.';return}
-   const st=$('#aist',m),btn=$('#aigo',m);btn.disabled=true;st.textContent='Claude leest het recept…';
-   try{const lim=await sample.limits().catch(()=>null);if(img&&!lim?.images)throw{code:'images_unavailable'};
-    const j=await sample.json(`Je zet een recept om naar gestructureerde gegevens voor een receptenapp. Bron: ${img?'de bijgevoegde foto (bijv. een kookboekpagina of handgeschreven recept)':''}${img&&txt?' en ':''}${txt?'de tekst hieronder (bijv. gekopieerd van een website)':''}.
-Neem de originele taal, hoeveelheden en eenheden over; vat niets samen en verzin niets. Laat reclame, verhalen en reacties van websites weg.
-Antwoord met alleen één JSON-object met precies deze velden:
-{"name":string,"course":string (bijv. Hoofdgerecht, Nagerecht, Voorgerecht, Bijgerecht, Ontbijt, Lunch, Soep, Salade, Snack, Bakken, Drankje of leeg),"categories":[string],"servings":number of 0,"yieldText":string,"prepMin":number,"cookMin":number,"ingredients":[string] (één ingrediënt per item, met hoeveelheid; kopjes als "Voor de saus:"),"directions":[string] (één stap per item, zonder nummer),"notes":string,"source":string (url of boektitel als die in de bron staat)}
-${txt?'\nTEKST:\n'+txt.slice(0,60000):''}`,{images:img?[img]:undefined,cache:false});
-    const set=(n,v)=>{if(v!=null&&v!==''&&F.elements[n])F.elements[n].value=v};
-    set('name',j.name);set('course',j.course);set('categories',(j.categories||[]).join(', '));if(+j.servings)set('servings',+j.servings);set('yieldText',j.yieldText);
-    if(+j.prepMin)set('prepMin',+j.prepMin);if(+j.cookMin)set('cookMin',+j.cookMin);
-    set('ingredients',Array.isArray(j.ingredients)?j.ingredients.join('\n'):j.ingredients);set('directions',Array.isArray(j.directions)?j.directions.join('\n'):j.directions);set('notes',j.notes);set('source',j.source);
-    st.textContent='Ingevuld. Loop het even na en klik op Opslaan.';$('details.auto',m).open=false;}
-   catch(e){st.textContent={not_granted:'Je hebt Claude geen toestemming gegeven.',images_unavailable:'Foto\'s sturen kan hier niet; plak de tekst.',rate_limited:'Even te veel verzoeken; probeer het zo opnieuw.',invalid_json:'Het antwoord was onleesbaar. Probeer het nog eens.',refused:'Claude kon dit niet verwerken.'}[e?.code]||'Dat lukte niet. Probeer het opnieuw.'}
-   finally{btn.disabled=false}};}
+ {let src='url',files=[];
+  $$('[data-src]',m).forEach(b=>b.onclick=()=>{src=b.dataset.src;$$('[data-src]',m).forEach(x=>x.setAttribute('aria-pressed',x===b));$$('[data-pane]',m).forEach(p=>p.hidden=p.dataset.pane!==src)});
+  $('#aifile',m).onchange=e=>{files=[...e.target.files];const pdf=files.find(f=>f.type==='application/pdf');files=pdf?[pdf]:files.filter(f=>/^image\//.test(f.type)).slice(0,4);$('#aifn',m).textContent=files.map(f=>f.name).join(', ')};
+  const fillForm=j=>{const set=(n,v)=>{if(v!=null&&v!==''&&F.elements[n])F.elements[n].value=v};
+   set('name',j.name);set('course',j.course);set('categories',(j.categories||[]).join(', '));if(+j.servings)set('servings',+j.servings);set('yieldText',j.yieldText);
+   if(+j.prepMin)set('prepMin',+j.prepMin);if(+j.cookMin)set('cookMin',+j.cookMin);
+   set('ingredients',Array.isArray(j.ingredients)?j.ingredients.join('\n'):j.ingredients);set('directions',Array.isArray(j.directions)?j.directions.join('\n'):j.directions);set('notes',j.notes);set('source',j.source);
+   Object.entries(j.nutrition||{}).forEach(([k,v])=>set('n_'+k,v));};
+  const b64=async b=>(await blobToData(b)).split(',')[1];
+  const addPhoto=async blob=>{if(!assets)return;try{const up=await assets.upload(await shrink(blob),{type:'image/jpeg'});photos.push(up.id);drawPh()}catch{}};
+  $('#aigo',m).onclick=async()=>{const st=$('#aist',m),btn=$('#aigo',m);let body;
+   try{if(src==='url'){const u=$('#aiurl',m).value.trim();if(!/^https?:\/\//i.test(u)){st.textContent='Vul een volledig webadres in (begint met https://).';return}body={url:u}}
+    else if(src==='file'){if(!files.length){st.textContent='Kies eerst een foto of PDF.';return}
+     if(files[0].type==='application/pdf'){if(files[0].size>15e6){st.textContent='Deze PDF is te groot (max. 15 MB).';return}body={files:[{mediaType:'application/pdf',data:await b64(files[0])}]}}
+     else body={files:await Promise.all(files.map(async f=>({mediaType:'image/jpeg',data:await b64(await shrink(f,1800,.85))})))}}
+    else{const t=$('#aitext',m).value.trim();if(!t){st.textContent='Plak eerst de tekst van het recept.';return}body={text:t.slice(0,60000)}}
+    btn.disabled=true;st.textContent=src==='url'?'Pagina ophalen…':'Recept lezen… dit duurt meestal 10 tot 40 seconden.';
+    const{data,error}=await SB.functions.invoke('recipe-import',{body});
+    if(error){let info={};try{info=await error.context.json()}catch{}
+     const unreachable=!info.error&&/Failed to send|fetch|network/i.test(error.message||'');
+     if(src!=='url'&&(unreachable||['no_ai','ai_limit','ai_error'].includes(info.code))){
+      const why=info.code==='ai_limit'?'De gratis AI-limiet is even bereikt; ik lees het nu op je toestel. ':info.code==='ai_error'?'De AI gaf een fout; ik lees het nu op je toestel. ':'';
+      const text=src==='text'?$('#aitext',m).value:await readLocal(files,t=>st.textContent=why+t);
+      const j=parseRecipeText(text);if(!j.ingredients.length&&!j.directions.length)throw new Error('Er is geen recept herkend. Probeer een scherpe foto, recht van boven en goed belicht.');
+      fillForm(j);if(src==='file'&&$('#aiusephoto',m).checked&&files[0].type!=='application/pdf')await addPhoto(files[0]);
+      st.textContent=why+'Gelezen op je toestel, zonder AI. Controleer vooral de naam, ingrediënten en stappen, en klik dan op Opslaan.';$('details.auto',m).open=false;return}
+     throw new Error(info.error||(unreachable?'De importfunctie is (nog) niet bereikbaar. Is de Edge Function recipe-import gedeployed?':error.message))}
+    if(!data?.recipe?.name&&!data?.recipe?.ingredients?.length)throw new Error('Er is geen recept gevonden.');
+    fillForm(data.recipe);
+    if(data.image&&!photos.length){const bin=Uint8Array.from(atob(data.image),c=>c.charCodeAt(0));await addPhoto(new Blob([bin],{type:data.imageType||'image/jpeg'}))}
+    if(src==='file'&&$('#aiusephoto',m).checked&&files[0].type!=='application/pdf')await addPhoto(files[0]);
+    st.textContent=data.via==='jsonld'?'Ingevuld vanaf de website. Loop het even na en klik op Opslaan.':'Ingevuld. Loop het even na, vooral de hoeveelheden, en klik op Opslaan.';$('details.auto',m).open=false}
+   catch(e){st.textContent=e.message||'Dat lukte niet.'}finally{btn.disabled=false}};}
  F.onsubmit=async e=>{e.preventDefault();const g=n=>F.elements[n].value.trim();const tags=n=>uniq(g(n).split(','));const nutrition={};NUT.forEach(([k])=>{const v=g('n_'+k);if(v)nutrition[k]=v});
   const me=await user?.id?.();
   const nr={...r,name:g('name'),course:g('course'),categories:tags('categories'),collections:tags('collections'),servings:+g('servings')||0,prepMin:+g('prepMin')||0,cookMin:+g('cookMin')||0,yieldText:g('yieldText'),
@@ -846,27 +905,57 @@ function makeAssets(sb){return{upload:async(blob,o={})=>{const id=uid()+'.jpg';c
 const DL={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/html;charset=utf-8'});
  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);return{status:'saved'}}};
 
-/* ---------- login ---------- */
-function showLogin(sb){const w=document.createElement('div');w.className='login';w.id='login';
- w.innerHTML=`<form><h1>Ons Kookboek</h1><p>Log in met je e-mailadres. Je krijgt een mail met een link waarmee je direct binnen bent.</p>
-  <label class="f">E-mailadres<input type="email" id="lem" autocomplete="email" required autofocus></label><button class="btn primary" id="lbtn">Stuur mij een inloglink</button><p id="lst" style="font-size:14px"></p></form>`;
- document.body.append(w);$('#lem',w).focus();
- $('form',w).onsubmit=async e=>{e.preventDefault();const em=$('#lem',w).value.trim();const btn=$('#lbtn',w),st=$('#lst',w);btn.disabled=true;st.textContent='Versturen…';
+/* ---------- login + MFA ---------- */
+function authScreen(html){let w=$('#login');if(!w){w=document.createElement('div');w.className='login';w.id='login';document.body.append(w)}w.innerHTML=`<form>${html}</form>`;return w}
+const digits=v=>String(v).replace(/\D/g,'');
+function showLogin(sb){const w=authScreen(`<h1>Ons Kookboek</h1><p>Log in met je e-mailadres. Je krijgt een mail met een inlogcode.</p><label class="f">E-mailadres<input type="email" id="lem" autocomplete="email" required></label><button class="btn primary">Stuur mij een code</button><p id="lst" style="font-size:14px"></p>`);
+ $('#lem',w).focus();
+ $('form',w).onsubmit=async e=>{e.preventDefault();const em=$('#lem',w).value.trim().toLowerCase(),st=$('#lst',w),btn=$('button',w);btn.disabled=true;st.textContent='Versturen…';
   const{error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});btn.disabled=false;
-  st.textContent=error?(/rate|seconds/i.test(error.message)?'Even geduld: je kunt over een minuut opnieuw een link aanvragen.':'Versturen lukte niet: '+error.message):`Gelukt! Open de mail op dit apparaat en klik op de link. Geen mail? Kijk ook in je spammap.`};}
+  if(error){st.textContent=/rate|seconds|security purposes/i.test(error.message)?'Even geduld: je kunt over een minuut opnieuw een code aanvragen.':'Versturen lukte niet: '+error.message;return}
+  codeStep(sb,em)};}
+function codeStep(sb,em){const w=authScreen(`<h1>Check je mail</h1><p>We hebben een code gestuurd naar <b></b>. Typ die hieronder. Geen mail? Kijk ook in je spammap.</p>
+ <label class="f">Code uit de mail<input type="text" id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label><button class="btn primary">Inloggen</button><p id="lst" style="font-size:14px"></p><button type="button" class="btn sm" id="lback">Ander e-mailadres</button>`);
+ $('b',w).textContent=em;$('#lcode',w).focus();$('#lback',w).onclick=()=>showLogin(sb);
+ $('form',w).onsubmit=async e=>{e.preventDefault();const st=$('#lst',w),btn=$('button.primary',w);btn.disabled=true;st.textContent='Controleren…';
+  const{error}=await sb.auth.verifyOtp({email:em,token:digits($('#lcode',w).value),type:'email'});btn.disabled=false;
+  if(error)st.textContent='Deze code klopt niet of is verlopen. Ga terug en vraag een nieuwe aan.'}}
+function mfaGate(sb){return new Promise(async res=>{
+ const{data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aal?.currentLevel==='aal2')return res(true);
+ const{data:f}=await sb.auth.mfa.listFactors();const totp=(f?.totp||[]).find(x=>x.status==='verified');
+ const out=async()=>{await sb.auth.signOut();location.reload()};
+ const codeForm=(w,factorId,label)=>{$('#mcode',w).focus();$('#lout',w).onclick=out;
+  $('form',w).onsubmit=async e=>{e.preventDefault();const st=$('#lst',w),btn=$('button.primary',w);btn.disabled=true;st.textContent='Controleren…';
+   const{error}=await sb.auth.mfa.challengeAndVerify({factorId,code:digits($('#mcode',w).value)});btn.disabled=false;
+   if(error){st.textContent='Deze code klopt niet. De code in je app verandert elke 30 seconden; probeer de nieuwste.';return}res(true)}};
+ const field=`<label class="f">Code uit je authenticator-app<input type="text" id="mcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>`;
+ const foot=`<p id="lst" style="font-size:14px"></p><button type="button" class="btn sm" id="lout">Uitloggen</button>`;
+ if(totp){const w=authScreen(`<h1>Tweede stap</h1><p>Open je authenticator-app en typ de 6-cijferige code bij <b>Ons Kookboek</b>.</p>${field}<button class="btn primary">Bevestigen</button>${foot}`);codeForm(w,totp.id);return}
+ for(const x of(f?.all||[]).filter(x=>x.status!=='verified'))await sb.auth.mfa.unenroll({factorId:x.id}).catch(()=>{});
+ const{data,error}=await sb.auth.mfa.enroll({factorType:'totp',issuer:'Ons Kookboek',friendlyName:'Ons Kookboek '+Date.now().toString(36)});
+ if(error){const w=authScreen(`<h1>Tweestapsverificatie</h1><p>Instellen lukte niet: <span></span></p>${foot}`);$('p span',w).textContent=error.message;$('#lout',w).onclick=out;return}
+ const w=authScreen(`<h1>Beveilig je account</h1><p>Scan deze QR-code met een authenticator-app, bijvoorbeeld Microsoft Authenticator, Google Authenticator of je wachtwoordmanager. Bij elke nieuwe login vraagt het kookboek daarna om een code uit die app.</p>
+  <img id="mqr" alt="QR-code voor je authenticator-app" style="width:210px;height:210px;justify-self:center;background:#fff;border-radius:12px;padding:8px;border:1px solid #e5dfd4">
+  <details><summary>Scannen lukt niet?</summary><p style="font-size:14px;margin-top:6px">Voer deze sleutel handmatig in: <code id="msec" style="word-break:break-all"></code></p></details>${field}<button class="btn primary">Activeren</button>${foot}`);
+ const qr=data.totp.qr_code||'';$('#mqr',w).src=qr.startsWith('data:')?qr:'data:image/svg+xml;utf-8,'+encodeURIComponent(qr);$('#msec',w).textContent=data.totp.secret;codeForm(w,data.id);})}
 
 /* ---------- connect ---------- */
 (async()=>{
  const CFG=window.KOOKBOEK||{};
  if(!window.supabase?.createClient){S.loaded=true;note('De databasekoppeling kon niet laden. Controleer je internetverbinding en herlaad de pagina.');update();return}
- if(!CFG.url||!CFG.key||/PLAK/.test(CFG.key)){S.loaded=true;note('Nog niet ingesteld: vul je Supabase-URL en publishable key in bovenaan index.html.');update();return}
+ if(!CFG.url||!CFG.key||/PLAK/.test(CFG.key)){S.loaded=true;note('Nog niet ingesteld: zet je publishable key in config.js (naast index.html).');update();return}
  const sb=SB=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  let started=false;
- const start=async session=>{if(started)return;started=true;$('#login')?.remove();
-  const email=session.user.email||'';user={id:async()=>session.user.id,email,name:email.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase())};
-  const{data:isMem,error}=await sb.rpc('is_member');
-  if(error){S.loaded=true;note('De database is niet bereikbaar of nog niet ingericht ('+error.message+').');update();return}
-  if(!isMem){S.loaded=true;S.canWrite=false;document.body.classList.add('ro');note(`${email} heeft nog geen toegang. Vraag een huisgenoot om dit adres toe te voegen onder Import & meer → Huisgenoten.`);update();return}
+ const start=async session=>{if(started)return;started=true;
+  const email=session.user.email||'';
+  const{data:listed,error}=await sb.rpc('is_listed');
+  if(error){started=false;S.loaded=true;note('De database is niet bereikbaar of nog niet ingericht ('+error.message+').');update();return}
+  if(!listed){const w=authScreen(`<h1>Nog geen toegang</h1><p><b></b> staat niet op de lijst met huisgenoten. Vraag iemand die al toegang heeft om dit adres toe te voegen onder Import &amp; meer → Huisgenoten.</p><button type="button" class="btn primary" id="lout">Uitloggen</button>`);
+   $('b',w).textContent=email;$('#lout',w).onclick=async()=>{await sb.auth.signOut();location.reload()};return}
+  await mfaGate(sb);$('#login')?.remove();
+  user={id:async()=>session.user.id,email,name:email.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase())};
+  const{data:isMem}=await sb.rpc('is_member');
+  if(!isMem){S.loaded=true;note('Toegang geweigerd. Herlaad de pagina en log opnieuw in.');update();return}
   db=makeDb(sb);assets=makeAssets(sb);downloads=DL;sample=null;
   const fail=e=>{console.warn(e);note('Laden lukte niet: '+(e?.message||'onbekende fout')+'. Herlaad de pagina.')};
   db.collection('recipes').onSnapshot(s=>{S.recipes=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));S.loaded=true;update()},fail);
