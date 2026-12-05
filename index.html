@@ -569,6 +569,12 @@ const MoreView={mount(){main.innerHTML=`<section class="band"><div class="meer">
   <ol class="how"><li>Open Recipe Keeper op je telefoon, tablet of pc.</li><li>Ga naar <b>Instellingen → Importeren/Exporteren</b>.</li><li>Kies <b>Recepten exporteren naar</b> en dan <b>Recipe Keeper .zip-bestand</b>.</li><li>Kies dat .zip-bestand hieronder. Foto's, gangen, categorieën, collecties, favorieten, beoordelingen en voedingswaarden gaan mee.</li></ol>
   <label class="drop" id="rkdrop"><input type="file" id="rkfile" accept=".zip,.html,.htm,application/zip">Kies het .zip-bestand of sleep het hierheen</label>
   <div id="rkout"></div></div>
+ <div class="box"><h2>Bladwijzerknop "Naar kookboek"</h2><p>Voor sites die automatisch ophalen blokkeren, zoals Albert Heijn. Open het recept in je browser en tik op deze bladwijzer: het kookboek opent met het recept ingevuld.</p>
+  <div class="addrow" style="margin:0"><input type="text" id="bmcode" readonly aria-label="Code van de bladwijzer"><button type="button" class="btn primary" data-act="bmcopy">Kopieer</button></div>
+  <details><summary>Zo zet je hem erin</summary><ol class="how" style="margin-top:8px"><li><b>iPhone (Safari):</b> maak een bladwijzer van een willekeurige pagina (Deel → Voeg bladwijzer toe), noem hem <i>Naar kookboek</i>. Ga naar Bladwijzers → Wijzig, tik op de nieuwe bladwijzer en vervang het adres door de gekopieerde code.</li>
+  <li><b>Android (Chrome):</b> maak een bladwijzer (⋮ → ☆), wijzig hem, noem hem <i>Naar kookboek</i> en plak de code als URL. Gebruiken: tik in de adresbalk op een receptpagina "Naar kookboek" en kies de bladwijzer.</li>
+  <li><b>Pc:</b> maak een bladwijzer in de bladwijzerbalk en plak de code als URL.</li></ol>
+  <p class="mute" style="font-size:14px;margin-top:8px">Werkt op sites die receptgegevens bevatten (AH, Jumbo, 24Kitchen, Leukerecepten en de meeste andere). Het kookboek opent in je browser; daar moet je dus ingelogd zijn.</p></details></div>
  <div class="box" id="aibox"><h2>Recept van website, foto of PDF</h2><p>Plak het webadres van een recept, of kies een foto van een kookboekpagina, een handgeschreven briefje of een PDF. Het recept wordt ingevuld en jij loopt het na voordat je opslaat.</p><div><button class="btn primary w" data-act="newauto">Recept importeren</button></div></div>
  <div class="box"><h2>Kookboek maken</h2><p>Maak een opgemaakt kookboek met omslag, inhoudsopgave en hoofdstukken. Open het gedownloade bestand in je browser en kies Afdrukken → Opslaan als PDF.</p>
   <div class="row2"><label class="f">Titel<input type="text" id="cbt" value="Ons Kookboek"></label><label class="f">Ondertitel<input type="text" id="cbs" placeholder="bv. Familierecepten 2026"></label></div>
@@ -586,6 +592,7 @@ const MoreView={mount(){main.innerHTML=`<section class="band"><div class="meer">
  </div></section>`;
  const fi=$('#rkfile'),dz=$('#rkdrop');fi.onchange=()=>fi.files[0]&&rkLoad(fi.files[0]);
  dz.ondragover=e=>{e.preventDefault()};dz.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)rkLoad(f)};
+ const bm=$('#bmcode');if(bm)bm.value=bookmarklet();
  $('#bkfile').onchange=e=>e.target.files[0]&&restoreBackup(e.target.files[0]);
  loadMembers();this.update();},
  update(){const el=$('#mgmt');if(!el)return;const cnt=(k,v)=>[...S.recipes.values()].filter(r=>k==='course'?r.course===v:(r[k]||[]).includes(v)).length;
@@ -680,8 +687,24 @@ function parseRecipeText(raw){
   if(last&&!numbered&&!/[.!?:]$/.test(last)&&(/^[a-zà-ÿ(]/.test(d)||last.length>45))steps[steps.length-1]=last+' '+d;else steps.push(d)}
  r.directions=steps;return r;}
 
+/* ---------- recept uit bladwijzerknop (schema.org) ---------- */
+function fromJsonLd(n){const dec=v=>{const d=document.createElement('textarea');d.innerHTML=String(v??'').replace(/<[^>]+>/g,' ');return d.value.replace(/\s+/g,' ').trim()};
+ const str=v=>v==null?'':Array.isArray(v)?str(v[0]):typeof v==='object'?str(v.name??v.text??''):dec(v);
+ const list=v=>v==null?[]:(Array.isArray(v)?v:String(v).split(',')).map(str).filter(Boolean);
+ const steps=[];const walk=x=>{if(x==null)return;if(typeof x==='string'){dec(x).split(/\n+/).forEach(t=>t&&steps.push(t));return}if(Array.isArray(x)){x.forEach(walk);return}
+  if(x['@type']==='HowToSection'||x.itemListElement){if(x.name)steps.push(dec(x.name).replace(/:?$/,':'));walk(x.itemListElement);return}const t=str(x.text??x.name);if(t)steps.push(t)};walk(n.recipeInstructions);
+ const y=Array.isArray(n.recipeYield)?n.recipeYield:[n.recipeYield];const ys=y.map(str);const nut=n.nutrition||{},nutrition={};
+ Object.entries({servingSize:'servingSize',calories:'calories',fatContent:'fat',saturatedFatContent:'satFat',cholesterolContent:'cholesterol',sodiumContent:'sodium',carbohydrateContent:'carbs',fiberContent:'fiber',sugarContent:'sugar',proteinContent:'protein'}).forEach(([k,v])=>{if(nut[k])nutrition[v]=str(nut[k])});
+ let prep=toMin(n.prepTime),cook=toMin(n.cookTime);if(!prep&&!cook)cook=toMin(n.totalTime);
+ let img=Array.isArray(n.image)?n.image[0]:n.image;if(img&&typeof img==='object')img=img.url||img.contentUrl||'';
+ return{recipe:{name:str(n.name),course:str(n.recipeCategory).replace(/^./,c=>c.toUpperCase()),categories:uniq([...list(n.recipeCategory).slice(1),...list(n.recipeCuisine)]).slice(0,6),servings:parseInt(ys.find(v=>/\d/.test(v))||'')||0,yieldText:ys.find(v=>/\D/.test(v))||'',
+  prepMin:prep,cookMin:cook,ingredients:(Array.isArray(n.recipeIngredient)?n.recipeIngredient:[]).map(str).filter(Boolean),directions:steps,notes:'',source:/^https?:\/\//.test(n.url||'')?n.url:'',nutrition},image:typeof img==='string'&&/^https:\/\//.test(img)?img:''}}
+function bookmarklet(){const target=location.origin+location.pathname;
+ const code=`(()=>{let r=null;document.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{let st=[JSON.parse(s.textContent)];while(st.length&&!r){let n=st.pop();if(!n||typeof n!='object')continue;if(Array.isArray(n)){st.push(...n);continue}let t=n['@type'];if(t=='Recipe'||(Array.isArray(t)&&t.includes('Recipe')))r=n;else{n['@graph']&&st.push(n['@graph']);n.mainEntity&&st.push(n.mainEntity)}}}catch(e){}});if(!r){alert('Op deze pagina is geen recept gevonden.');return}let i=r.image;if(Array.isArray(i))i=i[0];if(i&&typeof i=='object')i=i.url||i.contentUrl;const k={name:r.name,recipeYield:r.recipeYield,prepTime:r.prepTime,cookTime:r.cookTime,totalTime:r.totalTime,recipeCategory:r.recipeCategory,recipeCuisine:r.recipeCuisine,recipeIngredient:r.recipeIngredient,recipeInstructions:r.recipeInstructions,nutrition:r.nutrition,image:i,url:location.href};location.href='${target}#import='+encodeURIComponent(JSON.stringify(k))})()`;
+ return 'javascript:'+encodeURIComponent(code).replace(/%2C/g,',').replace(/%3A/g,':').replace(/%2F/g,'/').replace(/%3D/g,'=').replace(/%3B/g,';');}
+
 /* ---------- editor ---------- */
-function editor(r,{auto=false}={}){if(!S.canWrite)return;const isNew=!r;r=r?plain(r):{id:uid(),name:'',course:'',categories:[],collections:[],servings:4,photos:[],ingredients:'',directions:'',notes:'',nutrition:{}};
+function editor(r,{auto=false,prefill=null}={}){if(!S.canWrite)return;const isNew=!r;r=r?plain(r):{id:uid(),name:'',course:'',categories:[],collections:[],servings:4,photos:[],ingredients:'',directions:'',notes:'',nutrition:{}};
  let photos=(r.photos||[]).slice();const nut=r.nutrition||{};
  const sugg=(k,id)=>{const v=allOf(k).slice(0,24);return v.length?`<div class="chips" data-for="${id}">${v.map(x=>`<button type="button" class="chip" style="min-height:30px;padding:3px 10px;font-size:13px" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''};
  const m=modal(`<h2>${isNew?'Nieuw recept':'Recept bewerken'}</h2>
@@ -724,6 +747,8 @@ function editor(r,{auto=false}={}){if(!S.canWrite)return;const isNew=!r;r=r?plai
    Object.entries(j.nutrition||{}).forEach(([k,v])=>set('n_'+k,v));};
   const b64=async b=>(await blobToData(b)).split(',')[1];
   const addPhoto=async blob=>{if(!assets)return;try{const up=await assets.upload(await shrink(blob),{type:'image/jpeg'});photos.push(up.id);drawPh()}catch{}};
+  if(prefill){const{recipe,image}=fromJsonLd(prefill);fillForm(recipe);$('details.auto',m).open=false;toast('Recept overgenomen van de website. Loop het even na en sla op.');
+   if(image&&assets)SB.functions.invoke('recipe-import',{body:{imageUrl:image}}).then(async({data})=>{if(data?.image&&!photos.length){const bin=Uint8Array.from(atob(data.image),c=>c.charCodeAt(0));await addPhoto(new Blob([bin],{type:data.imageType||'image/jpeg'}))}}).catch(()=>{})}
   $('#aigo',m).onclick=async()=>{const st=$('#aist',m),btn=$('#aigo',m);let body;
    try{if(src==='url'){const u=$('#aiurl',m).value.trim();if(!/^https?:\/\//i.test(u)){st.textContent='Vul een volledig webadres in (begint met https://).';return}body={url:u}}
     else if(src==='file'){if(!files.length){st.textContent='Kies eerst een foto of PDF.';return}
@@ -867,6 +892,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  case 'itmore':itemDialog(b.dataset.id);break;
  case 'cookbook':b.disabled=true;await makeCookbook();b.disabled=false;break;
  case 'backup':backup();break;
+ case 'bmcopy':{const v=bookmarklet();try{await navigator.clipboard.writeText(v);toast('Code gekopieerd')}catch{const i=$('#bmcode');i.focus();i.select();toast('Selecteer en kopieer de code')}break}
  case 'logout':await SB?.auth.signOut();location.reload();break;
  case 'memdel':if(await confirmBox(`${b.dataset.e} de toegang ontnemen?`,'Toegang intrekken')){const{error}=await SB.from('members').delete().eq('email',b.dataset.e);if(error)toast('Dat lukte niet: '+error.message);loadMembers()}break;
  case 'mren':{const{k,v}=b.dataset;const m=modal(`<h2>"${esc(v)}" hernoemen</h2><input type="text" id="mn" value="${esc(v)}"><div class="acts"><button class="btn primary" id="mok">Hernoemen</button></div>`);
@@ -877,6 +903,9 @@ document.addEventListener('change',e=>{const b=e.target.closest('[data-act=itck]
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=[...$$('.modal')].pop();if(m)m.close()}});
 
 const VIEWS={recepten:RecView,recept:RecipeView,weekmenu:PlanView,boodschappen:ShopView,meer:MoreView};
+let pendingImport=null;
+try{const h=location.hash;if(h.startsWith('#import=')){pendingImport=JSON.parse(decodeURIComponent(h.slice(8)));history.replaceState(null,'',location.pathname+location.search+'#recepten')}else{const k=sessionStorage.getItem('kb-import');if(k)pendingImport=JSON.parse(k)}
+ if(pendingImport)sessionStorage.setItem('kb-import',JSON.stringify(pendingImport))}catch{pendingImport=null}
 route();
 
 /* ---------- members ---------- */
@@ -965,7 +994,8 @@ function mfaGate(sb){return new Promise(async res=>{
   db.collection('plan').onSnapshot(s=>{S.plan=new Map(s.docs.map(d=>[d.id,{...d.data(),date:d.id}]));update()},fail);
   db.collection('lists').onSnapshot(s=>{S.lists=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));update()},fail);
   db.doc('meta/settings').onSnapshot(d=>{S.settings={favItems:[],aisles:{},...(d.exists?d.data():{})};update()},fail);
-  if(S.view==='meer')MoreView.mount();};
+  if(S.view==='meer')MoreView.mount();
+  if(pendingImport){const pi=pendingImport;pendingImport=null;try{sessionStorage.removeItem('kb-import')}catch{}setTimeout(()=>editor(null,{prefill:pi}),300)}};
  sb.auth.onAuthStateChange((ev,session)=>{if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))setTimeout(()=>start(session),0)});
  const{data:{session}}=await sb.auth.getSession();
  if(session)start(session);else{S.loaded=true;update();if(!started)showLogin(sb)}
