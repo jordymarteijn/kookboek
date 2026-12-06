@@ -1,0 +1,26 @@
+# Ons Kookboek: houdt het gratis Supabase-project actief, zodat het niet na een week wordt gepauzeerd.
+# Draait elke dag om ongeveer 07:17 Nederlandse tijd, en is ook met de hand te starten (Actions → Run workflow).
+name: Supabase wakker houden
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Database even aanroepen
+        run: |
+          KEY=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+" config.js | head -1)
+          URL="https://unurloathxgbrussbdki.supabase.co"
+          if [ -z "$KEY" ]; then echo "Geen publishable key gevonden in config.js"; exit 1; fi
+          curl -fsS -X POST "$URL/rest/v1/rpc/ping" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
+          echo
+          echo "Supabase is wakker."
