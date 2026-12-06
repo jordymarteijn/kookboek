@@ -671,17 +671,18 @@ async function readLocal(files,progress){const f=files[0];
   if(t.replace(/\s/g,'').length>40)text+=t+'\n';else{const vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;scans.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.92)))}}
  if(scans.length)text+='\n'+await ocrImages(scans,progress);return text;}
 function parseRecipeText(raw){
- const L=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.replace(/^[\s•·▪◦●*–+°~>»-]+(?=\S)/,'').replace(/\s+/g,' ').trim()).filter(x=>x&&!/^[\W_]{1,3}$/.test(x));
+ const L=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.replace(/^[\s•·▪◦●*–+°~>»-]+(?=\S)/,'').replace(/\s+/g,' ').trim()).filter(x=>x&&!/^[\W_]{1,3}$/.test(x)&&!/^(©|copyright\b)/i.test(x));
  const H_ING=/^(ingredi[eë]nten|benodigdheden|wat heb je nodig|je hebt nodig|nodig|boodschappen(lijst)?|ingredients)\b\s*(voor[^:]*)?:?\s*/i;
  const H_DIR=/^(bereiding(swijze)?|werkwijze|instructies|aan de slag|zo maak je het|methode|directions|instructions|method|preparation)\b:?\s*/i;
  const H_NOTE=/^(tips?|notities|opmerkingen?|variatie|notes?)\b:?\s*/i;
  const r={name:'',course:'',categories:[],servings:0,yieldText:'',prepMin:0,cookMin:0,ingredients:[],directions:[],notes:'',source:''};
  const all=L.join('\n');let m;
  if(m=all.match(/(\d+)\s*(personen|persoon|porties|portie|pers\.?|servings|people)\b/i))r.servings=+m[1];
+ else if(m=all.match(/\b(porties|personen|aantal personen|serves|servings|yield)\s*:?\s*(\d+)/i))r.servings=+m[2];
  const mins=(n,u)=>/^(u|uur|uren|h)/i.test(u)?n*60:+n;
  if(m=all.match(/(voorbereiding(stijd)?|prep(aration)? time)\D{0,15}(\d+)\s*(minuten|min|uur|uren|u\b|h\b)/i))r.prepMin=mins(m[4],m[5]);
  if(m=all.match(/(bereidingstijd|kooktijd|oventijd|totale tijd|cook(ing)? time|total time)\D{0,15}(\d+)\s*(minuten|min|uur|uren|u\b|h\b)/i))r.cookMin=mins(m[3],m[4]);
- const isMeta=l=>/^((voor|serves)\s+)?\d+\s*(personen|persoon|porties|portie|pers)\b|^(voorbereiding|bereidingstijd|kooktijd|oventijd|totale tijd|prep time|cook time)/i.test(l);
+ const isMeta=l=>/^((voor|serves)\s+)?\d+\s*(personen|persoon|porties|portie|pers)\b|^(porties|personen|bron|source|serves)\s*:|^(voorbereiding|bereidingstijd|kooktijd|oventijd|totale tijd|prep time|cook time)/i.test(l);
  const looksIng=l=>l.length<75&&(QRE.test(l)||/^(snufje|scheutje|beetje|wat|zout|peper|olie|boter|handje)\b/i.test(l)||/:\s*$/.test(l)&&l.length<40);
  const looksStep=l=>/^(stap\s*)?\d+[.)]\s/i.test(l)||l.length>75||/[.!]$/.test(l)&&(!QRE.test(l)||l.split(' ').length>6);
  const hasHead=L.some(l=>H_ING.test(l)||H_DIR.test(l));let sec=null;
@@ -712,13 +713,13 @@ function fromJsonLd(n){const dec=v=>{const d=document.createElement('textarea');
 function grabberCore(){const target=location.origin+location.pathname;
  return `let r=null;document.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{let st=[JSON.parse(s.textContent)];while(st.length&&!r){let n=st.pop();if(!n||typeof n!='object')continue;if(Array.isArray(n)){st.push(...n);continue}let t=n['@type'];if(t=='Recipe'||(Array.isArray(t)&&t.includes('Recipe')))r=n;else{n['@graph']&&st.push(n['@graph']);n.mainEntity&&st.push(n.mainEntity)}}}catch(e){}});`+
  `if(!r){const q=n=>[...document.querySelectorAll('[itemprop="'+n+'"]')],v=e=>e?(e.getAttribute('content')||e.textContent||'').trim():'',b=n=>{const e=q(n)[0];if(!e)return[];const p=[...e.querySelectorAll('p,li')];return(p.length?p.map(x=>x.textContent):e.innerText.split('\\n')).map(t=>t.trim()).filter(Boolean)};let ing=q('recipeIngredient').map(v);if(!ing.length)ing=b('recipeIngredients');let dir=b('recipeDirections');if(!dir.length)dir=q('recipeInstructions').map(v);if(ing.length||dir.length){const im=document.querySelector('img.recipe-photo,[itemprop=image]'),og=document.querySelector('meta[property="og:image"]');r={name:v(q('name')[0])||v(q('recipeName')[0])||document.title,recipeYield:v(q('recipeYield')[0]),prepTime:v(q('prepTime')[0]),cookTime:v(q('cookTime')[0]),recipeCategory:q('recipeCourse').map(v).concat(q('recipeCategory').map(v)),recipeIngredient:ing,recipeInstructions:dir,image:im?(im.getAttribute('content')||im.src):og?og.content:''}}}`+
- `let U='';if(r){let i=r.image;if(Array.isArray(i))i=i[0];if(i&&typeof i=='object')i=i.url||i.contentUrl;const k={name:r.name,recipeYield:r.recipeYield,prepTime:r.prepTime,cookTime:r.cookTime,totalTime:r.totalTime,recipeCategory:r.recipeCategory,recipeCuisine:r.recipeCuisine,recipeIngredient:r.recipeIngredient,recipeInstructions:r.recipeInstructions,nutrition:r.nutrition,image:i,url:location.href};U='${target}#import='+encodeURIComponent(JSON.stringify(k))}`;}
+ `let U='';if(r){let i=r.image;if(Array.isArray(i))i=i[0];if(i&&typeof i=='object')i=i.url||i.contentUrl;const k={name:r.name,recipeYield:r.recipeYield,prepTime:r.prepTime,cookTime:r.cookTime,totalTime:r.totalTime,recipeCategory:r.recipeCategory,recipeCuisine:r.recipeCuisine,recipeIngredient:r.recipeIngredient,recipeInstructions:r.recipeInstructions,nutrition:r.nutrition,image:i,url:location.href};U='${target}#import='+encodeURIComponent(JSON.stringify(k))}else{const me=document.querySelector('main,article,[role=main]')||document.body,h1=document.querySelector('h1'),tx=((h1?h1.innerText+'\\n':'')+(me.innerText||'')).replace(/\\n{3,}/g,'\\n\\n').trim().slice(0,12000);const og=document.querySelector('meta[property="og:image"]');if(tx.length>40)U='${target}#importtext='+encodeURIComponent(JSON.stringify({text:tx,url:location.href,image:og?og.content:''}))}`;}
 function bookmarklet(){const code=`(()=>{${grabberCore()}if(!U){alert('Op deze pagina is geen recept gevonden.');return}location.href=U})()`;
  return 'javascript:'+encodeURIComponent(code).replace(/%2C/g,',').replace(/%3A/g,':').replace(/%2F/g,'/').replace(/%3D/g,'=').replace(/%3B/g,';');}
 function shortcutScript(){return `${grabberCore()}\ncompletion(U||'${location.origin+location.pathname}#import-none');`}
 
 /* ---------- editor ---------- */
-function editor(r,{auto=false,prefill=null}={}){if(!S.canWrite)return;const isNew=!r;r=r?plain(r):{id:uid(),name:'',course:'',categories:[],collections:[],servings:4,photos:[],ingredients:'',directions:'',notes:'',nutrition:{}};
+function editor(r,{auto=false,prefill=null,pasteText=null}={}){if(!S.canWrite)return;const isNew=!r;r=r?plain(r):{id:uid(),name:'',course:'',categories:[],collections:[],servings:4,photos:[],ingredients:'',directions:'',notes:'',nutrition:{}};
  let photos=(r.photos||[]).slice();const nut=r.nutrition||{};
  const sugg=(k,id)=>{const v=allOf(k).slice(0,24);return v.length?`<div class="chips" data-for="${id}">${v.map(x=>`<button type="button" class="chip" style="min-height:30px;padding:3px 10px;font-size:13px" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''};
  const m=modal(`<h2>${isNew?'Nieuw recept':'Recept bewerken'}</h2>
@@ -761,6 +762,10 @@ function editor(r,{auto=false,prefill=null}={}){if(!S.canWrite)return;const isNe
    Object.entries(j.nutrition||{}).forEach(([k,v])=>set('n_'+k,v));};
   const b64=async b=>(await blobToData(b)).split(',')[1];
   const addPhoto=async blob=>{if(!assets)return;try{const up=await assets.upload(await shrink(blob),{type:'image/jpeg'});photos.push(up.id);drawPh()}catch{}};
+  if(pasteText){$('[data-src=text]',m).click();$('#aitext',m).value=String(pasteText.text||'');
+   const srcUrl=/^https?:\/\//.test(pasteText.url||'')?pasteText.url:'';const img=/^https:\/\//.test(pasteText.image||'')?pasteText.image:'';
+   setTimeout(async()=>{await $('#aigo',m).onclick();if(srcUrl&&!F.elements.source.value)F.elements.source.value=srcUrl;
+    if(img&&assets&&!photos.length){try{const{data}=await SB.functions.invoke('recipe-import',{body:{imageUrl:img}});if(data?.image){const bin=Uint8Array.from(atob(data.image),c=>c.charCodeAt(0));await addPhoto(new Blob([bin],{type:data.imageType||'image/jpeg'}))}}catch{}}},50)}
   if(prefill){const{recipe,image}=fromJsonLd(prefill);fillForm(recipe);$('details.auto',m).open=false;toast('Recept overgenomen van de website. Loop het even na en sla op.');
    if(image&&assets)SB.functions.invoke('recipe-import',{body:{imageUrl:image}}).then(async({data})=>{if(data?.image&&!photos.length){const bin=Uint8Array.from(atob(data.image),c=>c.charCodeAt(0));await addPhoto(new Blob([bin],{type:data.imageType||'image/jpeg'}))}}).catch(()=>{})}
   $('#aigo',m).onclick=async()=>{const st=$('#aist',m),btn=$('#aigo',m);let body;
@@ -918,7 +923,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=[...$$('.mo
 
 const VIEWS={recepten:RecView,recept:RecipeView,weekmenu:PlanView,boodschappen:ShopView,meer:MoreView};
 let pendingImport=null;
-try{const h=location.hash;if(h==='#import-none'){history.replaceState(null,'',location.pathname+location.search+'#recepten');setTimeout(()=>toast('Op die pagina is geen recept gevonden. Kopieer de tekst en kies Tekst plakken.'),800)}else if(h.startsWith('#import=')){pendingImport=JSON.parse(decodeURIComponent(h.slice(8)));history.replaceState(null,'',location.pathname+location.search+'#recepten')}else{const k=sessionStorage.getItem('kb-import');if(k)pendingImport=JSON.parse(k)}
+try{const h=location.hash;if(h==='#import-none'){history.replaceState(null,'',location.pathname+location.search+'#recepten');setTimeout(()=>toast('Op die pagina is geen recept gevonden. Kopieer de tekst en kies Tekst plakken.'),800)}else if(h.startsWith('#importtext=')){pendingImport={kind:'text',...JSON.parse(decodeURIComponent(h.slice(12)))};history.replaceState(null,'',location.pathname+location.search+'#recepten')}else if(h.startsWith('#import=')){pendingImport=JSON.parse(decodeURIComponent(h.slice(8)));history.replaceState(null,'',location.pathname+location.search+'#recepten')}else{const k=sessionStorage.getItem('kb-import');if(k)pendingImport=JSON.parse(k)}
  if(pendingImport)sessionStorage.setItem('kb-import',JSON.stringify(pendingImport))}catch{pendingImport=null}
 route();
 
@@ -1009,7 +1014,7 @@ function mfaGate(sb){return new Promise(async res=>{
   db.collection('lists').onSnapshot(s=>{S.lists=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));update()},fail);
   db.doc('meta/settings').onSnapshot(d=>{S.settings={favItems:[],aisles:{},...(d.exists?d.data():{})};update()},fail);
   if(S.view==='meer')MoreView.mount();
-  if(pendingImport){const pi=pendingImport;pendingImport=null;try{sessionStorage.removeItem('kb-import')}catch{}setTimeout(()=>editor(null,{prefill:pi}),300)}};
+  if(pendingImport){const pi=pendingImport;pendingImport=null;try{sessionStorage.removeItem('kb-import')}catch{}setTimeout(()=>pi.kind==='text'?editor(null,{auto:true,pasteText:pi}):editor(null,{prefill:pi}),300)}};
  sb.auth.onAuthStateChange((ev,session)=>{if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))setTimeout(()=>start(session),0)});
  const{data:{session}}=await sb.auth.getSession();
  if(session)start(session);else{S.loaded=true;update();if(!started)showLogin(sb)}
