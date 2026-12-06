@@ -569,12 +569,23 @@ const MoreView={mount(){main.innerHTML=`<section class="band"><div class="meer">
   <ol class="how"><li>Open Recipe Keeper op je telefoon, tablet of pc.</li><li>Ga naar <b>Instellingen → Importeren/Exporteren</b>.</li><li>Kies <b>Recepten exporteren naar</b> en dan <b>Recipe Keeper .zip-bestand</b>.</li><li>Kies dat .zip-bestand hieronder. Foto's, gangen, categorieën, collecties, favorieten, beoordelingen en voedingswaarden gaan mee.</li></ol>
   <label class="drop" id="rkdrop"><input type="file" id="rkfile" accept=".zip,.html,.htm,application/zip">Kies het .zip-bestand of sleep het hierheen</label>
   <div id="rkout"></div></div>
- <div class="box"><h2>Bladwijzerknop "Naar kookboek"</h2><p>Voor sites die automatisch ophalen blokkeren, zoals Albert Heijn. Open het recept in je browser en tik op deze bladwijzer: het kookboek opent met het recept ingevuld.</p>
-  <div class="addrow" style="margin:0"><input type="text" id="bmcode" readonly aria-label="Code van de bladwijzer"><button type="button" class="btn primary" data-act="bmcopy">Kopieer</button></div>
-  <details><summary>Zo zet je hem erin</summary><ol class="how" style="margin-top:8px"><li><b>iPhone (Safari):</b> maak een bladwijzer van een willekeurige pagina (Deel → Voeg bladwijzer toe), noem hem <i>Naar kookboek</i>. Ga naar Bladwijzers → Wijzig, tik op de nieuwe bladwijzer en vervang het adres door de gekopieerde code.</li>
-  <li><b>Android (Chrome):</b> maak een bladwijzer (⋮ → ☆), wijzig hem, noem hem <i>Naar kookboek</i> en plak de code als URL. Gebruiken: tik in de adresbalk op een receptpagina "Naar kookboek" en kies de bladwijzer.</li>
-  <li><b>Pc:</b> maak een bladwijzer in de bladwijzerbalk en plak de code als URL.</li></ol>
-  <p class="mute" style="font-size:14px;margin-top:8px">Werkt op sites die receptgegevens bevatten (AH, Jumbo, 24Kitchen, Leukerecepten en de meeste andere). Het kookboek opent in je browser; daar moet je dus ingelogd zijn.</p></details></div>
+ <div class="box"><h2>Recept overnemen uit je browser</h2><p>Voor sites die automatisch ophalen blokkeren, zoals Albert Heijn. Je opent het recept gewoon in je browser; je telefoon leest het uit en het kookboek opent met alles ingevuld.</p>
+  <details><summary>iPhone: via het deelmenu (aanrader)</summary><ol class="how" style="margin-top:8px">
+   <li>Open <b>Instellingen → Apps → Opdrachten → Geavanceerd</b> en zet <b>Sta uitvoeren van scripts toe</b> aan.</li>
+   <li>Tik hieronder op <b>Kopieer script</b>.</li>
+   <li>Open de app <b>Opdrachten</b>, tik op <b>+</b> en noem de opdracht <i>Naar kookboek</i>.</li>
+   <li>Tik op het <b>ⓘ</b>-symbool (Details), zet <b>Toon in deelmenu</b> aan en kies bij <i>Ontvang</i> alleen <b>Safari-webpagina's</b>.</li>
+   <li>Voeg de actie <b>Voer JavaScript uit op webpagina</b> toe (invoer: <i>Opdrachtinvoer</i>). Wis het voorbeeldscript en plak het gekopieerde script.</li>
+   <li>Voeg daaronder de actie <b>Open URL's</b> toe. Die gebruikt automatisch het resultaat van het script. Klaar.</li>
+   <li>Gebruiken: open een recept in Safari, tik op <b>Deel → Naar kookboek</b>. De eerste keer vraagt iOS toestemming: kies <i>Sta altijd toe</i>.</li></ol>
+   <div style="margin-top:8px"><button type="button" class="btn primary" data-act="sccopy">Kopieer script</button></div></details>
+  <details><summary>Android, pc of als bladwijzer</summary><ol class="how" style="margin-top:8px"><li>Tik op <b>Kopieer bladwijzer</b>.</li>
+   <li><b>Android (Chrome):</b> maak een bladwijzer (⋮ → ☆), wijzig hem, noem hem <i>Naar kookboek</i> en plak de code als URL. Gebruiken: typ op een receptpagina "Naar kookboek" in de adresbalk en kies de bladwijzer.</li>
+   <li><b>Pc:</b> maak een bladwijzer in de bladwijzerbalk en plak de code als URL.</li>
+   <li><b>iPhone zonder Opdrachten:</b> maak in Safari een bladwijzer, ga naar Bladwijzers → Wijzig en vervang het adres door de code.</li></ol>
+   <div style="margin-top:8px"><button type="button" class="btn" data-act="bmcopy">Kopieer bladwijzer</button></div></details>
+  <p class="mute" style="font-size:14px;margin:0">Werkt op vrijwel alle receptensites, ook gedeelde Recipe Keeper-recepten. Het kookboek opent in Safari of je browser; daar moet je dus ingelogd zijn.</p>
+  <textarea id="cpyfall" readonly hidden style="min-height:120px;font-size:13px"></textarea></div>
  <div class="box" id="aibox"><h2>Recept van website, foto of PDF</h2><p>Plak het webadres van een recept, of kies een foto van een kookboekpagina, een handgeschreven briefje of een PDF. Het recept wordt ingevuld en jij loopt het na voordat je opslaat.</p><div><button class="btn primary w" data-act="newauto">Recept importeren</button></div></div>
  <div class="box"><h2>Kookboek maken</h2><p>Maak een opgemaakt kookboek met omslag, inhoudsopgave en hoofdstukken. Open het gedownloade bestand in je browser en kies Afdrukken → Opslaan als PDF.</p>
   <div class="row2"><label class="f">Titel<input type="text" id="cbt" value="Ons Kookboek"></label><label class="f">Ondertitel<input type="text" id="cbs" placeholder="bv. Familierecepten 2026"></label></div>
@@ -592,7 +603,6 @@ const MoreView={mount(){main.innerHTML=`<section class="band"><div class="meer">
  </div></section>`;
  const fi=$('#rkfile'),dz=$('#rkdrop');fi.onchange=()=>fi.files[0]&&rkLoad(fi.files[0]);
  dz.ondragover=e=>{e.preventDefault()};dz.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)rkLoad(f)};
- const bm=$('#bmcode');if(bm)bm.value=bookmarklet();
  $('#bkfile').onchange=e=>e.target.files[0]&&restoreBackup(e.target.files[0]);
  loadMembers();this.update();},
  update(){const el=$('#mgmt');if(!el)return;const cnt=(k,v)=>[...S.recipes.values()].filter(r=>k==='course'?r.course===v:(r[k]||[]).includes(v)).length;
@@ -699,9 +709,13 @@ function fromJsonLd(n){const dec=v=>{const d=document.createElement('textarea');
  let img=Array.isArray(n.image)?n.image[0]:n.image;if(img&&typeof img==='object')img=img.url||img.contentUrl||'';
  return{recipe:{name:str(n.name),course:str(n.recipeCategory).replace(/^./,c=>c.toUpperCase()),categories:uniq([...list(n.recipeCategory).slice(1),...list(n.recipeCuisine)]).slice(0,6),servings:parseInt(ys.find(v=>/\d/.test(v))||'')||0,yieldText:ys.find(v=>/\D/.test(v))||'',
   prepMin:prep,cookMin:cook,ingredients:(Array.isArray(n.recipeIngredient)?n.recipeIngredient:[]).map(str).filter(Boolean),directions:steps,notes:'',source:/^https?:\/\//.test(n.url||'')?n.url:'',nutrition},image:typeof img==='string'&&/^https:\/\//.test(img)?img:''}}
-function bookmarklet(){const target=location.origin+location.pathname;
- const code=`(()=>{let r=null;document.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{let st=[JSON.parse(s.textContent)];while(st.length&&!r){let n=st.pop();if(!n||typeof n!='object')continue;if(Array.isArray(n)){st.push(...n);continue}let t=n['@type'];if(t=='Recipe'||(Array.isArray(t)&&t.includes('Recipe')))r=n;else{n['@graph']&&st.push(n['@graph']);n.mainEntity&&st.push(n.mainEntity)}}}catch(e){}});if(!r){alert('Op deze pagina is geen recept gevonden.');return}let i=r.image;if(Array.isArray(i))i=i[0];if(i&&typeof i=='object')i=i.url||i.contentUrl;const k={name:r.name,recipeYield:r.recipeYield,prepTime:r.prepTime,cookTime:r.cookTime,totalTime:r.totalTime,recipeCategory:r.recipeCategory,recipeCuisine:r.recipeCuisine,recipeIngredient:r.recipeIngredient,recipeInstructions:r.recipeInstructions,nutrition:r.nutrition,image:i,url:location.href};location.href='${target}#import='+encodeURIComponent(JSON.stringify(k))})()`;
+function grabberCore(){const target=location.origin+location.pathname;
+ return `let r=null;document.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{let st=[JSON.parse(s.textContent)];while(st.length&&!r){let n=st.pop();if(!n||typeof n!='object')continue;if(Array.isArray(n)){st.push(...n);continue}let t=n['@type'];if(t=='Recipe'||(Array.isArray(t)&&t.includes('Recipe')))r=n;else{n['@graph']&&st.push(n['@graph']);n.mainEntity&&st.push(n.mainEntity)}}}catch(e){}});`+
+ `if(!r){const q=n=>[...document.querySelectorAll('[itemprop="'+n+'"]')],v=e=>e?(e.getAttribute('content')||e.textContent||'').trim():'',b=n=>{const e=q(n)[0];if(!e)return[];const p=[...e.querySelectorAll('p,li')];return(p.length?p.map(x=>x.textContent):e.innerText.split('\\n')).map(t=>t.trim()).filter(Boolean)};let ing=q('recipeIngredient').map(v);if(!ing.length)ing=b('recipeIngredients');let dir=b('recipeDirections');if(!dir.length)dir=q('recipeInstructions').map(v);if(ing.length||dir.length){const im=document.querySelector('img.recipe-photo,[itemprop=image]'),og=document.querySelector('meta[property="og:image"]');r={name:v(q('name')[0])||v(q('recipeName')[0])||document.title,recipeYield:v(q('recipeYield')[0]),prepTime:v(q('prepTime')[0]),cookTime:v(q('cookTime')[0]),recipeCategory:q('recipeCourse').map(v).concat(q('recipeCategory').map(v)),recipeIngredient:ing,recipeInstructions:dir,image:im?(im.getAttribute('content')||im.src):og?og.content:''}}}`+
+ `let U='';if(r){let i=r.image;if(Array.isArray(i))i=i[0];if(i&&typeof i=='object')i=i.url||i.contentUrl;const k={name:r.name,recipeYield:r.recipeYield,prepTime:r.prepTime,cookTime:r.cookTime,totalTime:r.totalTime,recipeCategory:r.recipeCategory,recipeCuisine:r.recipeCuisine,recipeIngredient:r.recipeIngredient,recipeInstructions:r.recipeInstructions,nutrition:r.nutrition,image:i,url:location.href};U='${target}#import='+encodeURIComponent(JSON.stringify(k))}`;}
+function bookmarklet(){const code=`(()=>{${grabberCore()}if(!U){alert('Op deze pagina is geen recept gevonden.');return}location.href=U})()`;
  return 'javascript:'+encodeURIComponent(code).replace(/%2C/g,',').replace(/%3A/g,':').replace(/%2F/g,'/').replace(/%3D/g,'=').replace(/%3B/g,';');}
+function shortcutScript(){return `${grabberCore()}\ncompletion(U||'${location.origin+location.pathname}#import-none');`}
 
 /* ---------- editor ---------- */
 function editor(r,{auto=false,prefill=null}={}){if(!S.canWrite)return;const isNew=!r;r=r?plain(r):{id:uid(),name:'',course:'',categories:[],collections:[],servings:4,photos:[],ingredients:'',directions:'',notes:'',nutrition:{}};
@@ -892,7 +906,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  case 'itmore':itemDialog(b.dataset.id);break;
  case 'cookbook':b.disabled=true;await makeCookbook();b.disabled=false;break;
  case 'backup':backup();break;
- case 'bmcopy':{const v=bookmarklet();try{await navigator.clipboard.writeText(v);toast('Code gekopieerd')}catch{const i=$('#bmcode');i.focus();i.select();toast('Selecteer en kopieer de code')}break}
+ case 'bmcopy':case 'sccopy':{const v=a==='bmcopy'?bookmarklet():shortcutScript();try{await navigator.clipboard.writeText(v);toast(a==='bmcopy'?'Bladwijzer gekopieerd':'Script gekopieerd')}catch{const t=$('#cpyfall');t.hidden=false;t.value=v;t.focus();t.select();toast('Selecteer en kopieer de tekst hieronder')}break}
  case 'logout':await SB?.auth.signOut();location.reload();break;
  case 'memdel':if(await confirmBox(`${b.dataset.e} de toegang ontnemen?`,'Toegang intrekken')){const{error}=await SB.from('members').delete().eq('email',b.dataset.e);if(error)toast('Dat lukte niet: '+error.message);loadMembers()}break;
  case 'mren':{const{k,v}=b.dataset;const m=modal(`<h2>"${esc(v)}" hernoemen</h2><input type="text" id="mn" value="${esc(v)}"><div class="acts"><button class="btn primary" id="mok">Hernoemen</button></div>`);
@@ -904,7 +918,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=[...$$('.mo
 
 const VIEWS={recepten:RecView,recept:RecipeView,weekmenu:PlanView,boodschappen:ShopView,meer:MoreView};
 let pendingImport=null;
-try{const h=location.hash;if(h.startsWith('#import=')){pendingImport=JSON.parse(decodeURIComponent(h.slice(8)));history.replaceState(null,'',location.pathname+location.search+'#recepten')}else{const k=sessionStorage.getItem('kb-import');if(k)pendingImport=JSON.parse(k)}
+try{const h=location.hash;if(h==='#import-none'){history.replaceState(null,'',location.pathname+location.search+'#recepten');setTimeout(()=>toast('Op die pagina is geen recept gevonden. Kopieer de tekst en kies Tekst plakken.'),800)}else if(h.startsWith('#import=')){pendingImport=JSON.parse(decodeURIComponent(h.slice(8)));history.replaceState(null,'',location.pathname+location.search+'#recepten')}else{const k=sessionStorage.getItem('kb-import');if(k)pendingImport=JSON.parse(k)}
  if(pendingImport)sessionStorage.setItem('kb-import',JSON.stringify(pendingImport))}catch{pendingImport=null}
 route();
 
