@@ -790,17 +790,17 @@ function editor(r,{auto=false,prefill=null,pasteText=null}={}){if(!S.canWrite)re
       const text=src==='text'?$('#aitext',m).value:await readLocal(files,t=>st.textContent=why+t);
       const j=parseRecipeText(text);if(!j.ingredients.length&&!j.directions.length)throw new Error('Er is geen recept herkend. Probeer een scherpe foto, recht van boven en goed belicht.');
       fillForm(j);if(src==='file'&&$('#aiusephoto',m).checked&&files[0].type!=='application/pdf')await addPhoto(files[0]);
-      st.textContent=why+'Gelezen op je toestel, zonder AI. Controleer vooral de naam, ingrediënten en stappen, en klik dan op Opslaan.';$('details.auto',m).open=false;return}
+      st.textContent=why+'Gelezen op je toestel, zonder AI. Controleer vooral de naam, ingrediënten en stappen, en klik dan op Opslaan.';$('details.auto',m).open=false;toast(st.textContent,null,null,7000);return}
      throw new Error(info.error||(unreachable?'De importfunctie gaf geen antwoord. Controleer je verbinding, of kijk in Supabase bij Edge Functions → recipe-import → Logs.':'De importfunctie gaf een fout ('+(error.context?.status||error.message)+').'))}
     if(data?.text&&!data.recipe){const j=parseRecipeText(data.text);j.source=data.source||'';fillForm(j);
      if(data.image&&!photos.length){const bin=Uint8Array.from(atob(data.image),c=>c.charCodeAt(0));await addPhoto(new Blob([bin],{type:data.imageType||'image/jpeg'}))}
-     st.textContent='Ingevuld vanuit de beschrijving, zonder AI. Controleer vooral ingrediënten en stappen, en klik dan op Opslaan.';$('details.auto',m).open=false;return}
+     st.textContent='Ingevuld vanuit de beschrijving, zonder AI. Controleer vooral ingrediënten en stappen, en klik dan op Opslaan.';$('details.auto',m).open=false;toast(st.textContent,null,null,7000);return}
     if(!data?.recipe?.name&&!data?.recipe?.ingredients?.length)throw new Error('Er is geen recept gevonden.');
     fillForm(data.recipe);
     if(data.image&&!photos.length){const bin=Uint8Array.from(atob(data.image),c=>c.charCodeAt(0));await addPhoto(new Blob([bin],{type:data.imageType||'image/jpeg'}))}
     if(src==='file'&&$('#aiusephoto',m).checked&&files[0].type!=='application/pdf')await addPhoto(files[0]);
-    st.textContent=data.via==='jsonld'?'Ingevuld vanaf de website. Loop het even na en klik op Opslaan.':'Ingevuld. Loop het even na, vooral de hoeveelheden, en klik op Opslaan.';$('details.auto',m).open=false}
-   catch(e){st.textContent=e.message||'Dat lukte niet.'}finally{btn.disabled=false}};}
+    st.textContent=data.via==='jsonld'?'Ingevuld vanaf de website. Loop het even na en klik op Opslaan.':'Ingevuld. Loop het even na, vooral de hoeveelheden, en klik op Opslaan.';$('details.auto',m).open=false;toast(st.textContent,null,null,7000)}
+   catch(e){st.textContent=e.message||'Dat lukte niet.';toast(st.textContent,null,null,7000)}finally{btn.disabled=false}};}
  F.onsubmit=async e=>{e.preventDefault();const g=n=>F.elements[n].value.trim();const tags=n=>uniq(g(n).split(','));const nutrition={};NUT.forEach(([k])=>{const v=g('n_'+k);if(v)nutrition[k]=v});
   const me=await user?.id?.();
   const nr={...r,name:g('name'),course:g('course'),categories:tags('categories'),collections:tags('collections'),servings:+g('servings')||0,prepMin:+g('prepMin')||0,cookMin:+g('cookMin')||0,yieldText:g('yieldText'),
