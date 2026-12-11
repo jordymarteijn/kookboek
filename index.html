@@ -43,10 +43,12 @@ nav.tabs a{padding:9px 14px;border-radius:999px;text-decoration:none;font-weight
 nav.tabs a:hover{background:rgb(0 0 0/.07)}
 nav.tabs a[aria-current=page]{background:var(--sunink);color:var(--sun)}
 nav.tabs svg{width:18px;height:18px}
+nav.tabs .sh{display:none}
 #note{background:var(--tomsoft);color:var(--ink);padding:10px max(4vw,16px);font-size:15px}
 @media(max-width:700px){
  nav.tabs{position:fixed;bottom:0;left:0;right:0;margin:0;background:var(--sun);justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 rgb(0 0 0/.1);z-index:30}
- nav.tabs a{flex-direction:column;gap:2px;font-size:12px;padding:6px 10px;min-height:48px;border-radius:12px}
+ nav.tabs a{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;min-height:48px;border-radius:12px;flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ nav.tabs .lg{display:none}nav.tabs .sh{display:inline}
  body{padding-bottom:78px}.brand b{font-size:21px}
 }
 </style>
@@ -57,9 +59,10 @@ nav.tabs svg{width:18px;height:18px}
  </a>
  <nav class="tabs" aria-label="Hoofdmenu">
   <a href="#recepten" data-nav="recepten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg>Recepten</a>
+  <a href="#recent" data-nav="recent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Recent</a>
   <a href="#weekmenu" data-nav="weekmenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Weekmenu</a>
-  <a href="#boodschappen" data-nav="boodschappen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h2l2.4 11h11L21 8H6.2"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>Boodschappen</a>
-  <a href="#meer" data-nav="meer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Import &amp; meer</a>
+  <a href="#boodschappen" data-nav="boodschappen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h2l2.4 11h11L21 8H6.2"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg><span class="lg">Boodschappen</span><span class="sh">Lijst</span></a>
+  <a href="#meer" data-nav="meer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg><span class="lg">Import &amp; meer</span><span class="sh">Meer</span></a>
  </nav>
 </div></header>
 <div id="note" hidden></div>
@@ -291,6 +294,8 @@ const S={recipes:new Map(),plan:new Map(),lists:new Map(),settings:{favItems:[],
  f:{q:'',course:'',cat:'',coll:'',fav:false,rating:0,sort:'name',leftOn:false,left:''},
  view:'recepten',rid:null,mult:{},checked:{},photoIx:{},planMode:'week',anchor:new Date(),list:null,loaded:false,canWrite:true,me:null};
 let db=null,assets=null,user=null,sample=null,downloads=null,SB=null;
+S.recent=[];try{S.recent=JSON.parse(localStorage.getItem('kb-recent')||'[]')}catch{}
+S.keepAwake=(()=>{try{return localStorage.getItem('kb-awake')!=='0'}catch{return true}})();
 try{const v=JSON.parse(localStorage.getItem('kb-f')||'null');if(v)Object.assign(S.f,v,{q:''});S.list=localStorage.getItem('kb-list')}catch{}
 const remember=()=>{try{localStorage.setItem('kb-f',JSON.stringify(S.f));if(S.list)localStorage.setItem('kb-list',S.list)}catch{}};
 
@@ -390,9 +395,9 @@ function addToList(listId,texts,from){const now=Date.now();mutateList(listId,ite
 /* ---------- routing ---------- */
 const main=$('#main');
 function route(){const h=decodeURIComponent(location.hash.slice(1));
- if(h.startsWith('recept-')){S.view='recept';S.rid=h.slice(7)}else{S.view=['recepten','weekmenu','boodschappen','meer'].includes(h)?h:'recepten'}
+ if(h.startsWith('recept-')){S.view='recept';S.rid=h.slice(7)}else{S.view=['recepten','recent','weekmenu','boodschappen','meer'].includes(h)?h:'recepten'}
  $$('[data-nav]').forEach(a=>a.toggleAttribute('aria-current',false));const nv=$(`[data-nav="${S.view==='recept'?'recepten':S.view}"]`);nv?.setAttribute('aria-current','page');
- VIEWS[S.view].mount();window.scrollTo(0,0);}
+ VIEWS[S.view].mount();window.scrollTo(0,0);wantAwake(S.view==='recept');}
 addEventListener('hashchange',route);
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
 function update(){VIEWS[S.view]?.update();}
@@ -412,8 +417,8 @@ function filtered(){const f=S.f;let a=[...S.recipes.values()];a.forEach(r=>delet
  if(q)return a.sort((x,y)=>(norm(y.name).includes(q)-norm(x.name).includes(q))||by[f.sort](x,y));
  return a.sort(by[f.sort]||by.name);}
 const allOf=k=>uniq([...S.recipes.values()].flatMap(r=>k==='course'?[r.course]:(r[k]||[])));
-function card(r){const img=r.photos?.[0],t=(r.prepMin||0)+(r.cookMin||0);
- const meta=[r.course,t?fmtMin(t):'',r._hit?r._hit+(r._hit>1?' ingrediënten':' ingrediënt')+' gevonden':''].filter(Boolean);
+function card(r,extra=''){const img=r.photos?.[0],t=(r.prepMin||0)+(r.cookMin||0);
+ const meta=[extra,r.course,t?fmtMin(t):'',r._hit?r._hit+(r._hit>1?' ingrediënten':' ingrediënt')+' gevonden':''].filter(Boolean);
  return `<a class="card" href="#recept-${esc(r.id)}"><div class="ph">${img?photoTag(img):placeholder(r.name)}${r.fav?'<span class="fav" aria-label="Favoriet">♥</span>':''}</div><div class="cb"><h3>${esc(r.name)}</h3>${meta.length?`<p class="meta">${meta.map(esc).join(' · ')}</p>`:''}${stars(r.rating)}</div></a>`;}
 const EMPTY_ART=`<svg viewBox="0 0 320 200" aria-hidden="true"><ellipse cx="160" cy="182" rx="130" ry="12" fill="currentColor" opacity=".08"/><rect x="70" y="40" width="150" height="140" rx="10" fill="var(--sun)"/><rect x="82" y="40" width="138" height="140" rx="8" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><rect x="82" y="40" width="14" height="140" fill="var(--tom)"/><path d="M110 74h86M110 92h70M110 110h80M110 128h56" stroke="var(--line)" stroke-width="7" stroke-linecap="round"/><circle cx="232" cy="120" r="44" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/><circle cx="232" cy="120" r="30" fill="none" stroke="var(--sun)" stroke-width="6"/><path d="M262 82l26-34M276 60l12 10" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/></svg>`;
 
@@ -461,8 +466,30 @@ function ingList(r,f){const ck=S.checked[r.id]||(S.checked[r.id]=new Set());
   return `<li class="${ck.has(i)?'done':''}" data-act="ck" data-i="${i}"><input type="checkbox" ${ck.has(i)?'checked':''} tabindex="-1" aria-hidden="true"><span>${s.q?`<b>${esc(s.q)}</b>`:''}${esc(s.rest)}</span></li>`}).join('');}
 const stepsOf=r=>lines(r.directions).map(l=>l.replace(/^(?:stap\s*)?\d+[.):]\s+/i,''));
 function servLabel(r,f){return r.servings?`${fmtq(r.servings*f)} ${r.servings*f===1?'portie':'porties'}`:`× ${fmtq(f)}`}
-const RecipeView={mount(){main.innerHTML='<div id="det" class="band detail"></div>';this.update()},
- update(){const el=$('#det');if(!el)return;const r=S.recipes.get(S.rid);
+/* ---------- recent geopend ---------- */
+let recentPath=null;
+function recordRecent(id){const now=Date.now();if(S.recent[0]?.id===id&&now-(S.recent[0].at||0)<60000)return;
+ S.recent=[{id,at:now},...S.recent.filter(x=>x.id!==id)].slice(0,10);try{localStorage.setItem('kb-recent',JSON.stringify(S.recent))}catch{}
+ if(db&&recentPath)write(recentPath,()=>db.doc(recentPath).set({items:S.recent}));}
+const whenText=t=>{if(!t)return '';const d=new Date(t),now=new Date(),hm=d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+ if(ymd(d)===ymd(now))return 'Vandaag '+hm;if(ymd(d)===ymd(addDays(now,-1)))return 'Gisteren '+hm;return d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})};
+const RecentView={mount(){main.innerHTML=`<section class="band"><div class="planbar"><h1 style="font-size:clamp(26px,3.6vw,40px)">Recent geopend</h1><button class="btn sm" data-act="recentclear">Lijst wissen</button></div><p class="mute" style="margin:6px 0 16px">De laatste 10 recepten die jij hebt geopend, op al je apparaten.</p><div id="rgrid" class="grid"></div></section>`;this.update()},
+ update(){const g=$('#rgrid');if(!g)return;const items=S.recent.filter(x=>S.recipes.has(x.id));
+  if(!S.loaded){g.innerHTML='<p class="mute">Laden…</p>';return}
+  g.innerHTML=items.length?items.map(x=>card(S.recipes.get(x.id),whenText(x.at))).join(''):'<p class="mute">Nog geen recepten geopend. Open een recept, dan verschijnt het hier.</p>'}};
+
+/* ---------- scherm aan houden ---------- */
+let wakeLock=null,wakeWanted=false,wakeArmed=false;
+const wakeSupported='wakeLock' in navigator;
+async function applyAwake(){const want=wakeWanted&&S.keepAwake&&document.visibilityState==='visible';
+ if(want&&!wakeLock&&wakeSupported){try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}
+  catch{if(!wakeArmed){wakeArmed=true;const retry=()=>{wakeArmed=false;applyAwake()};addEventListener('pointerdown',retry,{once:true,capture:true})}}}
+ else if(!want&&wakeLock){try{await wakeLock.release()}catch{}wakeLock=null}}
+function wantAwake(on){wakeWanted=on;applyAwake()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeLock=null;applyAwake()});
+
+const RecipeView={mount(){this._rec=null;main.innerHTML='<div id="det" class="band detail"></div>';this.update()},
+ update(){const el=$('#det');if(!el)return;const r=S.recipes.get(S.rid);if(r&&this._rec!==r.id){this._rec=r.id;recordRecent(r.id)}
   if(!r){el.innerHTML=S.loaded?`<a class="back" href="#recepten">← Alle recepten</a><h1>Dit recept bestaat niet (meer)</h1>`:'<p class="mute">Laden…</p>';return}
   const f=S.mult[r.id]||1,ix=Math.min(S.photoIx[r.id]||0,(r.photos?.length||1)-1),ph=r.photos||[];
   const nut=r.nutrition||{},nutRows=NUT.filter(([k])=>nut[k]);const src=r.source||'';
@@ -477,6 +504,7 @@ const RecipeView={mount(){main.innerHTML='<div id="det" class="band detail"></di
    <div class="facts">${r.prepMin?`<div><small>Voorbereiding</small><b>${fmtMin(r.prepMin)}</b></div>`:''}${r.cookMin?`<div><small>Bereiding</small><b>${fmtMin(r.cookMin)}</b></div>`:''}${r.prepMin&&r.cookMin?`<div><small>Totaal</small><b>${fmtMin(t)}</b></div>`:''}${r.servings||r.yieldText?`<div><small>Opbrengst</small><b>${esc(r.yieldText||r.servings+' porties')}</b></div>`:''}</div>
    <div class="acts">
     <button class="btn sun" data-act="cook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M20 12h2M9 4c0 2 2 2 2 4M14 4c0 2 2 2 2 4"/></svg>Kookmodus</button>
+    ${wakeSupported?`<button class="btn" data-act="awake" aria-pressed="${S.keepAwake}" title="Voorkomt dat je scherm op slot gaat terwijl je kookt">${S.keepAwake?'☀ Scherm blijft aan':'☾ Scherm mag uit'}</button>`:''}
     <button class="btn w" data-act="fav" aria-pressed="${!!r.fav}" style="${r.fav?'color:var(--tom)':''}">${r.fav?'♥ Favoriet':'♡ Favoriet'}</button>
     <button class="btn w" data-act="plan">Op weekmenu</button>
     <button class="btn w" data-act="shop">Op boodschappenlijst</button>
@@ -817,7 +845,7 @@ function editor(r,{auto=false,prefill=null,pasteText=null,shareUrl=null}={}){if(
   if(!nr.name)return;saveRecipe(nr);m.close();toast(isNew?'Recept toegevoegd':'Wijzigingen opgeslagen');go('recept-'+nr.id);};}
 
 /* ---------- cook mode ---------- */
-let wake=null;
+
 function cookMode(r){const steps=stepsOf(r).filter(s=>!isHdr(s));if(!steps.length){toast('Dit recept heeft nog geen bereidingsstappen');return}let i=0;const f=S.mult[r.id]||1;
  const c=document.createElement('div');c.className='cook';c.setAttribute('role','dialog');c.setAttribute('aria-label','Kookmodus');
  c.innerHTML=`<header><h2>${esc(r.name)}</h2><button class="btn sm" id="ckIng">Ingrediënten</button><button class="btn sm" id="ckX">Sluiten</button></header>
@@ -826,12 +854,12 @@ function cookMode(r){const steps=stepsOf(r).filter(s=>!isHdr(s));if(!steps.lengt
  document.body.append(c);document.body.classList.add('noscroll','cooking');
  const draw=()=>{$('#ckS',c).innerHTML=`<div class="n">Stap ${i+1} van ${steps.length}</div><p>${timerize(esc(steps[i]),r.name+' – stap '+(i+1))}</p>`;
   $('#ckD',c).innerHTML=steps.length<=24?steps.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''):'';$('#ckP',c).disabled=!i;$('#ckN',c).textContent=i===steps.length-1?'Klaar':'Volgende →'};
- const close=()=>{c.remove();document.body.classList.remove('cooking');document.removeEventListener('keydown',key);if(!$('.modal'))document.body.classList.remove('noscroll');try{wake?.release()}catch{}wake=null;update()};
+ const close=()=>{c.remove();document.body.classList.remove('cooking');document.removeEventListener('keydown',key);if(!$('.modal'))document.body.classList.remove('noscroll');wantAwake(S.view==='recept');update()};
  const key=e=>{if(e.key==='ArrowRight'&&i<steps.length-1){i++;draw()}else if(e.key==='ArrowLeft'&&i){i--;draw()}else if(e.key==='Escape')close()};
  $('#ckP',c).onclick=()=>{if(i){i--;draw()}};$('#ckN',c).onclick=()=>{if(i<steps.length-1){i++;draw()}else close()};$('#ckX',c).onclick=close;$('#ckIng',c).onclick=()=>$('#ckA',c).classList.toggle('show');
  c.querySelector('ul.ing').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;const ck=S.checked[r.id];const n=+li.dataset.i;ck.has(n)?ck.delete(n):ck.add(n);li.classList.toggle('done');li.querySelector('input').checked=ck.has(n)});
  document.addEventListener('keydown',key);draw();
- try{navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{})}catch{}}
+ wantAwake(true);}
 
 /* ---------- timers ---------- */
 const timers=[];let actx=null,tick=null;
@@ -901,6 +929,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  case 'timer':e.preventDefault();startTimer(+b.dataset.min,b.dataset.label);break;
  case 'tstop':{const i=timers.findIndex(t=>t.id===b.dataset.id);if(i>-1)timers.splice(i,1);drawTimers();break}
  case 'cook':cookMode(r);break;
+ case 'awake':S.keepAwake=!S.keepAwake;try{localStorage.setItem('kb-awake',S.keepAwake?'1':'0')}catch{}applyAwake();update();toast(S.keepAwake?'Je scherm blijft aan zolang je een recept bekijkt':'Je scherm gaat weer op slot zoals normaal');break;
+ case 'recentclear':S.recent=[];try{localStorage.setItem('kb-recent','[]')}catch{}if(db&&recentPath)write(recentPath,()=>db.doc(recentPath).set({items:[]}));update();break;
  case 'plan':planDialog(ymd(new Date()),r.id);break;
  case 'shop':shopDialog([{title:r.name,lines:ingLinesScaled(r,S.mult[r.id]||1)}]);break;
  case 'share':{const f=S.mult[r.id]||1;const txt=`${r.name}\n${r.servings?servLabel(r,f)+'\n':''}\nIngrediënten\n${lines(r.ingredients).map(l=>isHdr(l)?'\n'+hdrText(l):'- '+scaleLine(l,f)).join('\n')}\n\nBereiding\n${stepsOf(r).map((s,i)=>isHdr(s)?'\n'+hdrText(s):(i+1)+'. '+s).join('\n')}${r.notes?'\n\nNotities\n'+r.notes:''}${r.source?'\n\nBron: '+r.source:''}`;
@@ -937,7 +967,7 @@ document.addEventListener('change',e=>{const b=e.target.closest('[data-act=itck]
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=[...$$('.modal')].pop();if(m)m.close()}});
 
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
-const VIEWS={recepten:RecView,recept:RecipeView,weekmenu:PlanView,boodschappen:ShopView,meer:MoreView};
+const VIEWS={recepten:RecView,recent:RecentView,recept:RecipeView,weekmenu:PlanView,boodschappen:ShopView,meer:MoreView};
 let pendingImport=null,appReady=false;
 function readImportHash(){const h=location.hash;let pi=null;
  if(h==='#import-none'){history.replaceState(null,'',location.pathname+location.search+'#recepten');setTimeout(()=>toast('Op die pagina is geen recept gevonden. Kopieer de tekst en kies Tekst plakken.'),800);return null}
@@ -1038,6 +1068,8 @@ function mfaGate(sb){return new Promise(async res=>{
   db.collection('plan').onSnapshot(s=>{S.plan=new Map(s.docs.map(d=>[d.id,{...d.data(),date:d.id}]));update()},fail);
   db.collection('lists').onSnapshot(s=>{S.lists=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));update()},fail);
   db.doc('meta/settings').onSnapshot(d=>{S.settings={favItems:[],aisles:{},...(d.exists?d.data():{})};update()},fail);
+  recentPath='recent/'+session.user.id;db.doc(recentPath).onSnapshot(d=>{const it=d.exists&&Array.isArray(d.data().items)?d.data().items:null;
+   if(it){const merged=[...S.recent,...it].sort((a,b)=>(b.at||0)-(a.at||0)).filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i).slice(0,10);S.recent=merged;try{localStorage.setItem('kb-recent',JSON.stringify(merged))}catch{}update()}},fail);
   if(S.view==='meer')MoreView.mount();
   appReady=true;if(pendingImport){const pi=pendingImport;pendingImport=null;try{sessionStorage.removeItem('kb-import')}catch{}openImport(pi)}};
  sb.auth.onAuthStateChange((ev,session)=>{if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))setTimeout(()=>start(session),0)});
