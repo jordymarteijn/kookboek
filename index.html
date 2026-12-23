@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5b521">
+<meta name="theme-color" content="#a9c09f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2f3f30" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kookboek">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,11 +16,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, huiselijk, zelfverzekerd: het kookboek dat het hele huis gebruikt
-   IDEA: het saffraangele omslag ligt open; wat jullie vandaag eten ligt er half overheen
+   IDEA: het saliegroene omslag ligt open; wat jullie vandaag eten ligt er half overheen
    PICTURE: het gerecht van vandaag, daarna alleen nog foto's van eten; zonder foto een getekend gerecht per gang
-   COLOUR and TYPE: saffraan #f5b521 als omslag, wit papier, inkt #1d1914, tomaat #cf3a22; Young Serif titels, Figtree tekst
+   COLOUR and TYPE: salie #a9c09f als omslag, saffraan #f5b521 alleen voor de kookknop en sterren, wit papier, inkt #1d1914, tomaat #cf3a22; Young Serif titels, Figtree tekst
    LAYOUT: telefoon eerst: omslag, vandaag, chips, twee kolommen; recept met foto tot de rand */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16130f);--ink:light-dark(#1d1914,#f4efe6);--mute:light-dark(#6a6257,#aca294);--line:light-dark(#e9e4da,#322c25);--card:light-dark(#ffffff,#211d18);--soft:light-dark(#f6f3ed,#211d18);--sun:light-dark(#f5b521,#e8aa1c);--sunsoft:light-dark(#fdf1d0,#3a2e10);--sunink:#1d1914;--tom:light-dark(#c93620,#ff7a61);--tomsoft:light-dark(#fce9e5,#3b1e18);--ok:light-dark(#2f7d4f,#6fcf97);--disp:"Young Serif",Georgia,serif;--pad:max(18px,4vw,calc(50vw - 600px))}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16130f);--ink:light-dark(#1d1914,#f4efe6);--mute:light-dark(#6a6257,#aca294);--line:light-dark(#e9e4da,#322c25);--card:light-dark(#ffffff,#211d18);--soft:light-dark(#f6f3ed,#211d18);--sun:light-dark(#a9c09f,#2f3f30);--sunsoft:light-dark(#e9f0e5,#263226);--sunink:light-dark(#1c241b,#eef3ea);--acc:light-dark(#f5b521,#e8aa1c);--tom:light-dark(#c93620,#ff7a61);--tomsoft:light-dark(#fce9e5,#3b1e18);--ok:light-dark(#2f7d4f,#6fcf97);--disp:"Young Serif",Georgia,serif;--pad:max(18px,4vw,calc(50vw - 600px))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:80px}
@@ -41,7 +42,7 @@ header.top .in{display:flex;align-items:center;gap:18px;padding:9px var(--pad);m
 nav.tabs{display:flex;gap:2px;margin-left:auto}
 nav.tabs a{padding:0 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:7px}
 nav.tabs a:hover{background:rgb(29 25 20/.08)}
-nav.tabs a[aria-current=page]{background:var(--sunink);color:#fff}
+nav.tabs a[aria-current=page]{background:var(--sunink);color:var(--sun)}
 nav.tabs a{white-space:nowrap}nav.tabs svg{width:19px;height:19px;flex:none}nav.tabs .sh{display:none}
 #note{background:var(--tomsoft);padding:9px var(--pad);font-size:15px;display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}
 #note span{flex:1 1 220px}#note button{border:0;background:none;font-weight:700;color:var(--tom);min-height:36px;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -62,7 +63,7 @@ nav.tabs a{white-space:nowrap}nav.tabs svg{width:19px;height:19px;flex:none}nav.
 /* bouwstenen */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn:hover{border-color:var(--ink)}.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn.sun{background:var(--sun);color:var(--sunink);border-color:var(--sun)}.btn.danger{color:var(--tom)}.btn.quiet{border-color:transparent;background:none}
+.btn.sun{background:var(--acc);color:#1d1914;border-color:var(--acc)}.btn.danger{color:var(--tom)}.btn.quiet{border-color:transparent;background:none}
 .btn.sm{min-height:40px;padding:0 14px;font-size:15px}.btn.sq{width:46px;padding:0}.btn.sm.sq{width:40px}
 .btn:active,.chip:active,.tile:active{transform:scale(.97)}.btn:disabled{opacity:.5;cursor:default}
 input[type=text],input[type=search],input[type=number],input[type=date],input[type=url],input[type=email],select,textarea{font-size:16px;min-height:46px;padding:9px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);width:100%}
@@ -76,7 +77,7 @@ label.f{display:grid;gap:5px;font-weight:600;font-size:15px}label.f small{font-w
 .rail{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad)}.rail::-webkit-scrollbar{display:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .tag{display:inline-block;background:var(--soft);border-radius:6px;padding:3px 9px;font-size:14px;font-weight:600}.tag.co{background:var(--sunsoft)}
-.star{display:inline-flex;align-items:center;gap:3px;font-weight:600;color:var(--ink)}.star svg.i{width:14px;height:14px;color:var(--sun)}
+.star{display:inline-flex;align-items:center;gap:3px;font-weight:600;color:var(--ink)}.star svg.i{width:14px;height:14px;color:var(--acc)}
 .ro .w{display:none!important}
 
 /* recepten */
@@ -88,8 +89,8 @@ label.f{display:grid;gap:5px;font-weight:600;font-size:15px}label.f small{font-w
 .cover .today{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(18px,4vw,64px);align-items:center;padding-top:clamp(18px,2.6vw,34px)}
 .cover .today .tx{padding-bottom:clamp(20px,3vw,40px);display:grid;gap:10px;justify-items:start}
 .cover .today .tx p{margin:0;font-weight:600}.cover .today h1{font-size:clamp(30px,4.6vw,52px)}
-.cover .today h1 a{text-decoration:none}.cover .today .btn.k{background:#1d1914;color:#fff;border-color:#1d1914}.cover .today .btn.o{background:none;border-color:rgb(29 25 20/.35);color:#1d1914}
-.cover .today .pic{display:block;aspect-ratio:16/10;border-radius:18px;overflow:hidden;margin-bottom:-44px;position:relative;z-index:1;box-shadow:0 14px 34px rgb(60 40 0/.22);background:var(--soft)}
+.cover .today h1 a{text-decoration:none}.cover .today .btn.k{background:#1d1914;color:#fff;border-color:#1d1914}.cover .today .btn.o{background:none;border-color:color-mix(in srgb,var(--sunink) 40%,transparent);color:var(--sunink)}
+.cover .today .pic{display:block;aspect-ratio:16/10;border-radius:18px;overflow:hidden;margin-bottom:-44px;position:relative;z-index:1;box-shadow:0 14px 34px rgb(20 40 20/.22);background:var(--soft)}
 .cover .today .pic>*{width:100%;height:100%;object-fit:cover;display:block}
 .cover.flat{padding-bottom:18px}.cover.has{margin-bottom:44px}
 @media(max-width:760px){
@@ -128,7 +129,7 @@ img.broken{visibility:hidden}
 .thumbs button{flex:none;width:72px;height:54px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;background:var(--soft)}
 .thumbs button[aria-pressed=true]{border-color:var(--ink)}.thumbs img{width:100%;height:100%;object-fit:cover}
 .dhead{display:grid;gap:14px;align-content:center}.dhead h1{font-size:clamp(32px,4.4vw,54px);overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:18 7 6}
-.rate{display:flex;margin-left:-6px}.rate button{background:none;border:0;padding:7px 4px;cursor:pointer;color:var(--line);line-height:0}.rate button svg{width:25px;height:25px}.rate button.on{color:var(--sun)}
+.rate{display:flex;margin-left:-6px}.rate button{background:none;border:0;padding:7px 4px;cursor:pointer;color:var(--line);line-height:0}.rate button svg{width:25px;height:25px}.rate button.on{color:var(--acc)}
 .facts{display:flex;flex-wrap:wrap;gap:10px 26px}.facts div{display:grid;line-height:1.35}.facts small{color:var(--mute);font-size:14px}.facts b{font-weight:600;font-size:17px}
 .quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line)}
 .quick button{border:0;background:none;cursor:pointer;display:grid;justify-items:center;gap:4px;padding:12px 2px;font-size:14px;font-weight:600;line-height:1.2}.quick button svg{width:23px;height:23px}
@@ -159,7 +160,7 @@ table.nut{border-collapse:collapse;width:100%;max-width:420px}table.nut td{paddi
  .detail{padding-top:0}.gal{margin-inline:calc(var(--pad)*-1)}.gal .main{border-radius:0;aspect-ratio:1/.76}.thumbs{padding-inline:var(--pad)}
  .dhead .bigcook{display:none}
  .gocook{display:flex;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));justify-content:center;padding:0 var(--pad) 12px;z-index:25;pointer-events:none}
- .gocook .btn{pointer-events:auto;width:100%;min-height:52px;font-size:17px;box-shadow:0 6px 22px rgb(60 40 0/.28)}
+ .gocook .btn{pointer-events:auto;width:100%;min-height:52px;font-size:17px;box-shadow:0 6px 22px rgb(20 40 20/.28)}
  .detail{padding-bottom:90px}
 }
 
@@ -167,7 +168,7 @@ table.nut{border-collapse:collapse;width:100%;max-width:420px}table.nut td{paddi
 .pnav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
 .day{display:flex;flex-direction:column;gap:10px;border-top:3px solid var(--line);padding-top:10px;min-height:230px}
-.day.today{border-color:var(--sun)}.day h3{font-size:19px;display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}.day h3 span{font:500 14px Figtree,sans-serif;color:var(--mute)}
+.day.today{border-color:light-dark(#6f8f66,#86a87c)}.day h3{font-size:19px;display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}.day h3 span{font:500 14px Figtree,sans-serif;color:var(--mute)}
 .ent{position:relative;display:grid;gap:2px;font-size:15px;line-height:1.3}
 .ent .ph{aspect-ratio:4/3;border-radius:10px;margin-bottom:5px}.ent small{color:var(--mute);font-size:14px}.ent a,.ent b{font-weight:600;text-decoration:none;overflow-wrap:anywhere}
 .ent .rm{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:#fff;color:#1d1914;display:grid;place-items:center;cursor:pointer}.ent .rm svg{width:15px;height:15px}
@@ -188,7 +189,7 @@ table.nut{border-collapse:collapse;width:100%;max-width:420px}table.nut td{paddi
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .month .dh{font-size:14px;font-weight:600;color:var(--mute);text-align:center}
 .mc{min-height:104px;background:var(--soft);border:0;border-radius:10px;padding:7px;display:grid;align-content:start;gap:3px;cursor:pointer;text-align:left}
-.mc.out{opacity:.4}.mc.today{background:var(--sunsoft);box-shadow:inset 0 0 0 2px var(--sun)}
+.mc.out{opacity:.4}.mc.today{background:var(--sunsoft);box-shadow:inset 0 0 0 2px light-dark(#6f8f66,#86a87c)}
 .mc b{font-size:14px;font-weight:600}.mc span{font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mc .dot{display:none;width:8px;height:8px;border-radius:50%;background:var(--tom)}
 @media(max-width:900px){.mc{min-height:58px}.mc span{display:none}.mc .dot{display:block}}
 
@@ -239,7 +240,7 @@ ol.how{margin:0;padding-left:20px;display:grid;gap:5px}
 .toast button{background:none;border:0;color:light-dark(#f5b521,#9a6a00);font-weight:700;cursor:pointer;white-space:nowrap;min-height:30px}
 @media(max-width:760px){.toast{bottom:calc(84px + env(safe-area-inset-bottom))}body[data-view=recept] .toast{bottom:calc(142px + env(safe-area-inset-bottom))}}
 .login{position:fixed;inset:0;z-index:80;background:var(--sun);color:#1d1914;display:grid;place-items:center;padding:20px;overflow-y:auto;color-scheme:light}
-.login form{margin:auto;background:#fff;border-radius:24px;padding:clamp(24px,4vw,40px);width:min(440px,100%);display:grid;gap:14px;box-shadow:0 20px 60px rgb(90 60 0/.25)}
+.login form{margin:auto;background:#fff;border-radius:24px;padding:clamp(24px,4vw,40px);width:min(440px,100%);display:grid;gap:14px;box-shadow:0 20px 60px rgb(20 40 20/.25)}
 .login h1{font-size:clamp(30px,5vw,40px)}.login p{margin:0}
 .login input{background:#fff;color:#1d1914;border-color:#d9d2c5}.login .btn{background:#fff;color:#1d1914;border-color:#d9d2c5}.login .btn.primary{background:#1d1914;color:#fff;border-color:#1d1914}
 
@@ -253,7 +254,7 @@ ol.how{margin:0;padding-left:20px;display:grid;gap:5px}
 body.cooking .timers{bottom:auto;top:78px}body.cooking .toast{bottom:104px}
 .cook{position:fixed;inset:0;background:var(--bg);z-index:55;display:grid;grid-template-rows:auto 5px minmax(0,1fr) auto}
 .cook header{display:flex;align-items:center;gap:8px;padding:10px var(--pad)}.cook header h2{font-size:20px;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cook .bar{border-radius:0;height:5px}.cook .bar i{background:var(--sun)}
+.cook .bar{border-radius:0;height:5px}.cook .bar i{background:var(--acc)}
 .cook .step{overflow-y:auto;padding:clamp(26px,5vw,64px) var(--pad);touch-action:pan-y}
 .cook .step>div{max-width:860px;margin:0 auto;min-height:100%;display:grid;align-content:center;gap:22px}
 .cook .n{color:var(--mute);font-weight:600;margin:0}.cook .big{font-size:clamp(25px,3.7vw,42px);line-height:1.36;margin:0;text-wrap:pretty}
@@ -394,7 +395,7 @@ const DISH={
  taart:c=>`<ellipse cx="200" cy="312" rx="146" ry="18" fill="#000" opacity=".13"/><path d="M54 296h292l-18 14H72z" fill="#fff"/><path d="M92 190h216v106H92z" fill="${c.m}"/><path d="M92 232h216v18H92z" fill="#fff"/><path d="M84 160h232v34c0 22-28 22-28 2 0 26-34 26-34 0 0 34-38 34-38 0 0 22-32 22-32 0 0 32-38 32-38 0 0 20-30 20-30-2 0 18-32 18-32-2z" fill="${c.s}"/><circle cx="140" cy="148" r="17" fill="${c.a}"/><circle cx="200" cy="144" r="17" fill="${c.a}"/><circle cx="260" cy="148" r="17" fill="${c.a}"/>`,
  brood:c=>`<ellipse cx="200" cy="296" rx="150" ry="18" fill="#000" opacity=".13"/><path d="M58 236c0-68 62-112 142-112s142 44 142 112c0 34-18 56-46 56H104c-28 0-46-22-46-56z" fill="${c.m}"/><path d="M58 236c0-68 62-112 142-112s142 44 142 112c0 10-2 18-5 26-20-58-66-90-137-90S83 204 63 262c-3-8-5-16-5-26z" fill="${c.s}"/><path d="M136 158l24 42M190 146l24 46M246 154l20 42" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".85"/>`,
  glas:c=>`<ellipse cx="200" cy="328" rx="74" ry="12" fill="#000" opacity=".13"/><path d="M122 96h156l-20 224H142z" fill="#fff" opacity=".9"/><path d="M133 150h134l-15 160H148z" fill="${c.m}"/><circle cx="178" cy="196" r="15" fill="#fff" opacity=".45"/><circle cx="222" cy="240" r="19" fill="#fff" opacity=".45"/><path d="M226 60l-18 150" stroke="${c.a}" stroke-width="12" stroke-linecap="round"/><circle cx="276" cy="104" r="36" fill="${c.s}"/><circle cx="276" cy="104" r="25" fill="#fff" opacity=".55"/>`};
-const PAL=[{b:'#f5b521',m:'#e2703a',a:'#c93620',s:'#fbe3a4'},{b:'#d9573d',m:'#f5b521',a:'#fff1cf',s:'#f8cdbd'},{b:'#7fa68b',m:'#f0c65a',a:'#d9573d',s:'#e4eddf'},{b:'#f0a98f',m:'#b8452f',a:'#f5b521',s:'#fbe6dc'},{b:'#8fb4c9',m:'#f3d28a',a:'#d9573d',s:'#eaf2f5'},{b:'#c9b458',m:'#8f4a2b',a:'#f6e3a1',s:'#f4ecc8'}];
+const PAL=[{b:'#f5b521',m:'#e2703a',a:'#c93620',s:'#fbe3a4'},{b:'#d9573d',m:'#f5b521',a:'#fff1cf',s:'#f8cdbd'},{b:'#e6c79c',m:'#7d9a5b',a:'#c93620',s:'#faf0dd'},{b:'#f0a98f',m:'#b8452f',a:'#f5b521',s:'#fbe6dc'},{b:'#8fb4c9',m:'#f3d28a',a:'#d9573d',s:'#eaf2f5'},{b:'#c9b458',m:'#8f4a2b',a:'#f6e3a1',s:'#f4ecc8'}];
 function placeholder(name,course=''){let h=0;for(const c of String(name))h=(h*31+c.charCodeAt(0))>>>0;const c=PAL[h%PAL.length],k=norm(course+' '+name);
  const d=/soep|curry|stoof|chili|ramen|bouillon/.test(k)?'kom':/nagerecht|dessert|taart|\bcake|citroencake|koekje|muffin|brownie/.test(k)?'taart':/drank|smoothie|cocktail|sap\b|limonade/.test(k)?'glas':/brood|bakken|ontbijt|broodje|focaccia|bread/.test(k)?'brood':/salade|saus|pasta pesto/.test(k)?'kom':'bord';
  return `<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="400" fill="${c.b}"/>${DISH[d](c)}</svg>`;}
@@ -692,7 +693,7 @@ const MoreView={mount(){main.innerHTML=`<section class="band"><div class="vh"><h
  <div class="box"><h2>Kookboek maken</h2><p>Maak een opgemaakt kookboek met omslag, inhoudsopgave en hoofdstukken. Open het gedownloade bestand in je browser en kies Afdrukken → Opslaan als PDF.</p>
   <div class="row2"><label class="f">Titel<input type="text" id="cbt" value="Ons Kookboek"></label><label class="f">Ondertitel<input type="text" id="cbs" placeholder="bv. Familierecepten 2026"></label></div>
   <div class="row2"><label class="f">Welke recepten<select id="cbsel"><option value="all">Alle recepten</option><option value="fav">Alleen favorieten</option></select></label><label class="f">Hoofdstukken per<select id="cbby"><option value="course">Gang</option><option value="cat">Categorie</option><option value="none">Geen hoofdstukken</option></select></label></div>
-  <div class="row2"><div class="f" style="font-weight:600;font-size:14px">Kleur omslag<div class="swatches">${[['#f5b521','Saffraan'],['#cf3a22','Tomaat'],['#2f6f6a','Salie'],['#1d1914','Inkt']].map(([c,n],i)=>`<label title="${n}"><input type="radio" name="cbc" value="${c}" ${i?'':'checked'}><span style="background:${c}"></span></label>`).join('')}</div></div>
+  <div class="row2"><div class="f" style="font-weight:600;font-size:14px">Kleur omslag<div class="swatches">${[['#a9c09f','Salie'],['#f5b521','Saffraan'],['#cf3a22','Tomaat'],['#1d1914','Inkt']].map(([c,n],i)=>`<label title="${n}"><input type="radio" name="cbc" value="${c}" ${i?'':'checked'}><span style="background:${c}"></span></label>`).join('')}</div></div>
   <label style="display:flex;gap:10px;align-items:center;align-self:end"><input type="checkbox" id="cbp" checked style="width:22px;height:22px"> Met foto's</label></div>
   <div><button class="btn sun" data-act="cookbook">Kookboek downloaden</button></div><div id="cbout" class="mute" style="font-size:14px"></div></div>
  <div class="box"><h2>Huisgenoten</h2><p>Alleen deze e-mailadressen kunnen inloggen. Ze krijgen bij het inloggen een code per mail en zien daarna dezelfde recepten, weekmenu's en lijsten.</p>
